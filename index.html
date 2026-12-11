@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogDay — Personal Habit Tracker & Macro Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f8ff;
+      color: #0f172a;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eff6ff;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #93c5fd;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
+
+    /* Custom Checkbox Styling */
+    .habit-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .habit-checkbox:hover {
+      border-color: #3b82f6;
+      background-color: #eff6ff;
+      transform: scale(1.06);
+    }
+    .habit-checkbox:checked {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+    .habit-checkbox:checked::after {
+      content: '';
+      width: 6px;
+      height: 11px;
+      border: solid white;
+      border-width: 0 2.3px 2.3px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    /* Weekly & Monthly Wide Checkboxes */
+    .habit-checkbox-weekly {
+      width: 100%;
+      max-width: 92px;
+      height: 26px;
+      border-radius: 7px;
+      border-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+    .habit-checkbox-weekly:checked {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .habit-checkbox-monthly {
+      width: 100%;
+      max-width: 220px;
+      height: 28px;
+      border-radius: 8px;
+      border-color: #60a5fa;
+      background-color: #eff6ff;
+    }
+    .habit-checkbox-monthly:checked {
+      background-color: #1e3a8a;
+      border-color: #1e3a8a;
+    }
+
+    /* Sticky Column Shadow */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background-color: inherit;
+    }
+    .sticky-col-shadow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -8px;
+      bottom: 0;
+      width: 8px;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba(30, 58, 138, 0.08), transparent);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-200 selection:text-brand-900">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-brand-950 via-brand-900 to-brand-800 text-white shadow-lg border-b border-brand-700/50">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-brand-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">LogDay Tracker</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-500/30 text-brand-100 border border-brand-400/30">
+                Visi Sby 4 • SDM Unggul
+              </span>
+            </div>
+            <p class="text-xs text-brand-200/80">Kualifikasi Proses, Pembiasaan Kultural & Rekapan Hasil</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center bg-brand-950/60 p-1 rounded-xl border border-brand-700/50">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+            <span>Dashboard Makro</span>
+          </button>
+          <button onclick="switchTab('tracker')" id="tab-tracker" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-brand-200 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Checklist LogDay</span>
+          </button>
+        </nav>
+
+        <!-- Month Selector & Cloud Sync Button -->
+        <div class="flex items-center gap-2.5">
+          <!-- Month Picker -->
+          <div class="flex items-center bg-white/10 border border-white/20 rounded-xl px-2 py-1">
+            <button onclick="changeMonth(-1)" title="Bulan Sebelumnya" class="p-1.5 hover:bg-white/10 rounded-lg transition text-brand-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            <input type="month" id="monthPicker" onchange="onMonthPickerChange(this.value)" class="bg-transparent text-white font-bold text-xs sm:text-sm px-2 py-1 focus:outline-none cursor-pointer [color-scheme:dark]" />
+            <button onclick="changeMonth(1)" title="Bulan Berikutnya" class="p-1.5 hover:bg-white/10 rounded-lg transition text-brand-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Cloud Sync Button -->
+          <button onclick="openCloudModal()" id="cloudStatusBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition">
+            <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span id="cloudStatusText" class="hidden md:inline">Cloud: Lokal</span>
+            <svg class="w-4 h-4 text-brand-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: DASHBOARD MAKRO (HALAMAN AWAL)                    -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Welcome Banner & Quick Action -->
+      <div class="bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-2">
+            Rekapan Makro • <span id="dashMonthTitle">Desember 2026</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ringkasan Performa & Konsistensi</h2>
+          <p class="text-brand-100 text-sm mt-1 max-w-2xl">
+            Pantau grafik capaian latihan pembiasaan kultural, keseimbangan 4 pilar utama, serta evaluasi progres jangka panjang lintas bulan.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="switchTab('tracker')" class="px-5 py-2.5 bg-white text-brand-800 hover:bg-brand-50 font-bold text-sm rounded-xl shadow transition flex items-center gap-2">
+            <span>Isi Checklist Hari Ini</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1 -->
+        <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Konsistensi Bulan Ini</span>
+            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-percentage" class="text-3xl font-extrabold text-brand-900">0%</span>
+            <span id="kpi-fraction" class="text-xs font-medium text-slate-500">(0 / 0 target)</span>
+          </div>
+          <div class="w-full bg-brand-100 h-2 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-progress-bar" class="bg-brand-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilar Tertinggi</span>
+            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-top-pillar" class="text-lg font-extrabold text-slate-800 truncate">-</div>
+            <p id="kpi-top-pillar-sub" class="text-xs text-slate-500 mt-1">Capaian 0% bulan ini</p>
+          </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Evaluasi Mingguan</span>
+            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-notes-count" class="text-2xl font-extrabold text-slate-800">0 / 5 Minggu</div>
+            <p class="text-xs text-slate-500 mt-1">Catatan refleksi mingguan terisi</p>
+          </div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Rata-Rata Tahunan</span>
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-yearly-avg" class="text-2xl font-extrabold text-slate-800">0%</div>
+            <p id="kpi-yearly-sub" class="text-xs text-slate-500 mt-1">Akumulasi tahun 2026</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 1: Daily Trend + Pillar Radar -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Daily Consistency Line Chart -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Grafik Tren Konsistensi Harian</h3>
+              <p class="text-xs text-slate-500">Persentase aktivitas harian yang terlaksana per tanggal</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-brand-50 text-brand-700">Harian</span>
+          </div>
+          <div class="h-72">
+            <canvas id="dailyTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4 Pillars Radar Chart -->
+        <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-800">Keseimbangan 4 Pilar LogDay</h3>
+            <p class="text-xs text-slate-500">Perbandingan capaian tiap dimensi karakter</p>
+          </div>
+          <div class="h-72 flex items-center justify-center">
+            <canvas id="pillarRadarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2: Weekly Breakdown + Annual Multi-Month Comparison -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Weekly Breakdown (M1 - M5) -->
+        <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Rekapan Per Minggu (<span id="weeklyChartMonthLabel">Desember</span>)</h3>
+              <p class="text-xs text-slate-500">Performa tiap pekan (M1 hingga akhir bulan)</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-50 text-sky-700">Mingguan</span>
+          </div>
+          <div class="h-64">
+            <canvas id="weeklyBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Long-term Annual Comparison (Jan - Dec) -->
+        <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Rekapan Makro Jangka Panjang (<span id="annualChartYearLabel">2026</span>)</h3>
+              <p class="text-xs text-slate-500">Perbandingan skor konsistensi antar bulan (Jan – Des)</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700">Tahunan</span>
+          </div>
+          <div class="h-64">
+            <canvas id="annualBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Macro Summary of Outcomes & Weekly Notes Preview -->
+      <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Ringkasan Kualifikasi Hasil & Catatan Mingguan</h3>
+            <p class="text-xs text-slate-500">Rekap cepat hasil produksi (IPS, IPK, Peran) dan catatan evaluasi bulan ini</p>
+          </div>
+          <button onclick="switchTab('tracker')" class="text-xs font-bold text-brand-600 hover:text-brand-800">
+            Edit di Halaman Checklist →
+          </button>
+        </div>
+        <div id="dashboardOutcomesPreview" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: CHECKLIST LOGDAY & CATATAN MINGGUAN               -->
+    <!-- ========================================================= -->
+    <section id="view-tracker" class="hidden space-y-6">
+
+      <!-- Filter & Control Toolbar -->
+      <div class="bg-white rounded-2xl p-4 border border-brand-100 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Category Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 uppercase mr-1">Pilar:</span>
+          <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white transition">Semua</button>
+          <button onclick="setCategoryFilter('KULTUR PERJUANGAN')" data-cat="KULTUR PERJUANGAN" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition">Kultur Perjuangan</button>
+          <button onclick="setCategoryFilter('AKAL')" data-cat="AKAL" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition">Akal</button>
+          <button onclick="setCategoryFilter('KEBERANIAN')" data-cat="KEBERANIAN" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition">Keberanian</button>
+          <button onclick="setCategoryFilter('MANAJEMEN ENERGI')" data-cat="MANAJEMEN ENERGI" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition">Manajemen Energi</button>
+        </div>
+
+        <!-- Repetition Filter & Add Habit Button -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="repFilter" onchange="renderTrackerTable()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-brand-500">
+            <option value="ALL">Semua Repetisi</option>
+            <option value="harian">Harian (Tiap Hari)</option>
+            <option value="mingguan">Mingguan (Tiap Pekan)</option>
+            <option value="mg/bln">Mg/Bln (Target Bulanan)</option>
+          </select>
+
+          <button onclick="openAddHabitModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Tambah Kegiatan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend / Guide Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-brand-50/80 border border-brand-200/70 rounded-xl text-xs text-brand-900">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="font-bold">Panduan Kotak Centang:</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border-2 border-brand-500 bg-white inline-block"></span> <b>Harian:</b> Centang tiap tanggal</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-6 h-3.5 rounded border-2 border-brand-600 bg-slate-50 inline-block"></span> <b>Mingguan:</b> 1 centang per pekan (M1–M5)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-8 h-3.5 rounded border-2 border-brand-800 bg-brand-100 inline-block"></span> <b>Mg/Bln:</b> Centang target bulanan</span>
+        </div>
+        <span class="text-brand-700 font-medium">Klik judul kegiatan untuk melihat rincian lengkap</span>
+      </div>
+
+      <!-- MAIN LOGDAY CHECKLIST TABLE -->
+      <div class="bg-white rounded-2xl border border-brand-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto" id="tableScrollContainer">
+          <table class="w-full border-collapse text-left" id="logdayTable">
+            <!-- Dynamically Rendered Header & Body -->
+          </table>
+        </div>
+      </div>
+
+      <!-- WEEKLY NOTES SECTION (KOLOM CATATAN PER MINGGU - M1 s/d M5 UNTUK DESEMBER) -->
+      <div class="bg-white rounded-2xl p-6 border border-brand-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-brand-950 flex items-center gap-2">
+              <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+              </svg>
+              <span>Catatan & Evaluasi Mingguan (<span id="notesMonthLabel">Desember 2026</span>)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Kolom catatan otomatis menyesuaikan jumlah minggu pada bulan yang dipilih (Desember memiliki 5 pekan: M1–M5).
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-3 py-1 rounded-full">Tersimpan Otomatis</span>
+        </div>
+
+        <!-- Dynamic Weekly Note Columns Grid -->
+        <div id="weeklyNotesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Rendered dynamically based on number of weeks in month -->
+        </div>
+      </div>
+
+      <!-- KUALIFIKASI HASIL - GOAL / IMPACT / OUTCOME SECTION -->
+      <div class="bg-white rounded-2xl p-6 border border-brand-200 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-4">
+          <h3 class="text-lg font-extrabold text-brand-950">Kualifikasi Hasil — Goal / Impact / Outcome</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Catatan hasil produksi dan indikator capaian nyata pada bulan <span id="outcomeMonthLabel" class="font-semibold text-brand-700">Desember 2026</span>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="outcomesFormGrid">
+          <!-- Outcome fields rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- ARAHAN UMUM / CATATAN PRINSIP LOGDAY -->
+      <div class="bg-brand-950 text-brand-100 rounded-2xl p-5 text-xs leading-relaxed border border-brand-800">
+        <div class="font-bold text-white uppercase tracking-wider mb-1.5">Catatan Prinsip Penerapan LogDay:</div>
+        <ol class="list-decimal list-inside space-y-1 text-brand-200">
+          <li>Sifatnya <b>Arahan Umum - Himbauan</b> = menekankan aspek Prospektus - Kesadaran - Rasionalitas Manfaat terhadap diri & pembangunan cabang bukan Paksaan - "Kewajiban".</li>
+          <li>Dalam penerapan di lapangan, tetap <b>cair - ruang kontekstual</b>, memperhatikan kapasitas & hukum proses.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: HABIT DETAIL & EDIT                                -->
+  <!-- ========================================================= -->
+  <div id="habitDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-brand-100 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modalHabitCategory" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800 uppercase">KATEGORI</span>
+          <h3 id="modalHabitTitle" class="text-lg font-extrabold text-slate-900 mt-2">Judul Kegiatan</h3>
+        </div>
+        <button onclick="closeHabitDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2">
+        <div class="text-xs font-bold text-slate-500 uppercase">Rincian Indikasi / Metode Pembiasaan:</div>
+        <p id="modalHabitDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-brand-50/70 border border-brand-100">
+          <span class="text-slate-500 block">Jenis Repetisi:</span>
+          <span id="modalHabitRep" class="font-bold text-brand-900 uppercase text-sm mt-0.5 block">Harian</span>
+        </div>
+        <div class="p-3 rounded-xl bg-brand-50/70 border border-brand-100">
+          <span class="text-slate-500 block">Capaian Bulan Ini:</span>
+          <span id="modalHabitStats" class="font-bold text-brand-900 text-sm mt-0.5 block">0%</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <button id="deleteHabitBtn" onclick="deleteCurrentHabit()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-3 py-2 rounded-lg hover:bg-rose-50 transition">
+          Hapus Kegiatan
+        </button>
+        <button onclick="closeHabitDetailModal()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ADD NEW HABIT                                      -->
+  <!-- ========================================================= -->
+  <div id="addHabitModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-brand-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Tambah Rincian Kegiatan Baru</h3>
+        <button onclick="closeAddHabitModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleAddHabit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilar / Kategori</label>
+          <select id="newHabitCat" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500">
+            <option value="KULTUR PERJUANGAN">KULTUR PERJUANGAN</option>
+            <option value="AKAL">AKAL</option>
+            <option value="KEBERANIAN">KEBERANIAN</option>
+            <option value="MANAJEMEN ENERGI">MANAJEMEN ENERGI</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Judul Singkat Kegiatan</label>
+          <input type="text" id="newHabitTitle" required placeholder="Contoh: Review buku harian 30 menit" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Rincian Indikasi / Metode (Opsional)</label>
+          <textarea id="newHabitDesc" rows="3" placeholder="Penjelasan detail indikator pelaksanaan..." class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Repetisi</label>
+          <select id="newHabitRep" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500">
+            <option value="harian">Harian (Tiap hari dalam sebulan)</option>
+            <option value="mingguan">Mingguan (Tiap pekan M1–M5)</option>
+            <option value="mg/bln">Mg/Bln (Target bulanan)</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddHabitModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow">Simpan Kegiatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: GOOGLE DRIVE / GOOGLE SHEETS CLOUD SYNC SETUP      -->
+  <!-- ========================================================= -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-brand-100 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800">Cloud Database Pribadi</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Sinkronisasi Google Drive (Google Sheets)</h3>
+        </div>
+        <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Hubungkan aplikasi ini dengan <b>Google Spreadsheet</b> di Google Drive pribadi Anda menggunakan URL Web App dari <b>Google Apps Script</b>. Data akan otomatis tersimpan di cloud setiap kali Anda mencentang habit atau menulis catatan.
+      </p>
+
+      <div class="space-y-3">
+        <label class="block text-xs font-bold text-slate-700">URL Web App Google Apps Script Anda:</label>
+        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-brand-600 font-mono" />
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+            Simpan & Hubungkan
+          </button>
+          <button onclick="syncPullFromCloud()" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold border border-brand-200 transition">
+            ↓ Tarik Data dari GDrive
+          </button>
+          <button onclick="syncPushToCloud()" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold border border-brand-200 transition">
+            ↑ Kirim Data ke GDrive
+          </button>
+        </div>
+        <p id="cloudModalFeedback" class="text-xs font-semibold text-brand-700 hidden"></p>
+      </div>
+
+      <!-- Manual Backup / Restore JSON -->
+      <div class="border-t border-slate-100 pt-4 space-y-2.5">
+        <div class="text-xs font-bold text-slate-700">Backup / Restore Manual (File JSON):</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportDataJson()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Unduh Backup (.json)
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
+            <span>Restore dari File (.json)</span>
+            <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" />
+          </label>
+          <button onclick="resetToDefaultTemplate()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition ml-auto">
+            Reset Template LogDay
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION ENGINE                             -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. DEFAULT LOGDAY DATA (SESUAI PDF VISI SBY 4)
+    // ---------------------------------------------------------
+    const DEFAULT_HABITS = [
+      // KULTUR PERJUANGAN
+      {
+        id: 'kp_1',
+        category: 'KULTUR PERJUANGAN',
+        title: '1. Memahami & menjalankan 10 KP',
+        desc: 'Memahami & menjalankan 10 KP (Induk dari karakter-karakter produktif).',
+        repetition: 'harian'
+      },
+      {
+        id: 'kp_2',
+        category: 'KULTUR PERJUANGAN',
+        title: '2. Pengondisian sekretariat (opsional/kontekstual)',
+        desc: 'Pengondisian sekretariat: hadir / peran / menginap -> opsional (kontekstual).',
+        repetition: 'harian'
+      },
+      {
+        id: 'kp_3',
+        category: 'KULTUR PERJUANGAN',
+        title: '3. Tidak melanggar SOP, hukum organisasi & etika',
+        desc: 'Tidak melanggar: SOP, hukum organisasi, kode etik & etika universal.',
+        repetition: 'harian'
+      },
+      {
+        id: 'kp_4',
+        category: 'KULTUR PERJUANGAN',
+        title: '4. Kesadaran "rantai tanggung jawab" kultur',
+        desc: 'Kesadaran "rantai tanggung jawab" kultur (talent management): teladan, pelatih, penggerak, pioner -> prinsipnya: SOP pemda bab kultur = keteladanan.',
+        repetition: 'harian'
+      },
+
+      // AKAL
+      {
+        id: 'akal_1',
+        category: 'AKAL',
+        title: '1. Belajar mandiri: membaca buku',
+        desc: 'Belajar mandiri: membaca buku (abstraksi, kedalaman).',
+        repetition: 'harian'
+      },
+      {
+        id: 'akal_2',
+        category: 'AKAL',
+        title: '2. Merenung - tafakur - berfikir reflektif',
+        desc: 'Merenung - tafakur - berfikir mendalam - reflektif: dinamika perjuangan internal sehari-hari.',
+        repetition: 'mingguan'
+      },
+      {
+        id: 'akal_3',
+        category: 'AKAL',
+        title: '3. Iqra\' mengamati & menghayati realitas',
+        desc: 'Iqra\' mengamati menghayati realitas - peristiwa: kebangsaan - keumatan eksternal sehari-hari (dari medsos & koran).',
+        repetition: 'mingguan'
+      },
+      {
+        id: 'akal_4',
+        category: 'AKAL',
+        title: '4. Berfikir - imajinasi untuk IDE p.m & kaizen',
+        desc: 'Berfikir - imajinasi terus menerus: untuk IDE - IDE p.m & kaizen.',
+        repetition: 'harian'
+      },
+      {
+        id: 'akal_5',
+        category: 'AKAL',
+        title: '5. Feed back forum & dialog (4M & AMB)',
+        desc: 'Feed back forum & dialog-dialog: lewat 4 M, hubungkan data & AMB (apa, mengapa, bagaimana). Comment, afirmasi, crossing, koreksi, bertanya, analisis, debat, ide.',
+        repetition: 'harian'
+      },
+      {
+        id: 'akal_6',
+        category: 'AKAL',
+        title: '6. Diskusi keilmuan: MTSM, MK, umum',
+        desc: 'Diskusi keilmuan: MTSM, MK, umum.',
+        repetition: 'harian'
+      },
+      {
+        id: 'akal_7',
+        category: 'AKAL',
+        title: '7. Forum SEJARAH Golden Age (akal)',
+        desc: 'Forum SEJARAH Golden Age: (solusi terhadap defisit pergulatan hidup) mengambil pelajaran untuk membangkitkan akal - rasional - filsafat.',
+        repetition: 'mg/bln'
+      },
+      {
+        id: 'akal_8',
+        category: 'AKAL',
+        title: '8. Bekerja dengan konsep - perencanaan',
+        desc: 'Bekerja dengan konsep - perencanaan: plan tertulis, buku kerja / aktifitas, "berfikir cara" / metode.',
+        repetition: 'harian'
+      },
+      {
+        id: 'akal_9',
+        category: 'AKAL',
+        title: '9. Bekerja dengan kedalaman - akal tinggi',
+        desc: 'Bekerja dengan kedalaman - akal tinggi: detail, mendalam, berbasis ilmu / teori (rasional, referensi).',
+        repetition: 'harian'
+      },
+
+      // KEBERANIAN
+      {
+        id: 'brn_1',
+        category: 'KEBERANIAN',
+        title: '1. Feed back speak up - dialektika forum',
+        desc: 'Feed back speak up - dialektika: forum, dialog, diskusi, kuliah (comment, afirmasi, crossing, koreksi, bertanya, analisis, debat, ide).',
+        repetition: 'harian'
+      },
+      {
+        id: 'brn_2',
+        category: 'KEBERANIAN',
+        title: '2. Target tinggi - ambisi - visi setiap peran',
+        desc: 'Target tinggi - ambisi - visi: setiap peran & setiap situasi --> kuliah = peran.',
+        repetition: 'harian'
+      },
+      {
+        id: 'brn_3',
+        category: 'KEBERANIAN',
+        title: '3. Kompetisi di setiap peran & situasi',
+        desc: 'Kompetisi: setiap peran & setiap situasi > kuliah = peran.',
+        repetition: 'harian'
+      },
+      {
+        id: 'brn_4',
+        category: 'KEBERANIAN',
+        title: '4. Wasoha wasoso - menegur standar & kultur',
+        desc: 'Wasoha wasoso - menegur: kultur perjuangan, standar-standar, dll.',
+        repetition: 'harian'
+      },
+      {
+        id: 'brn_5',
+        category: 'KEBERANIAN',
+        title: '5. Sikap PRAGMATIS (fokus prospek & hasil)',
+        desc: 'Sikap PRAGMATIS terhadap dinamika, bukan Over Thinking & Ragu (fokus pada prospek, dampak praktis & hasil).',
+        repetition: 'harian'
+      },
+      {
+        id: 'brn_6',
+        category: 'KEBERANIAN',
+        title: '6. Forum SEJARAH Golden Age (keberanian)',
+        desc: 'Forum SEJARAH Golden Age: (solusi terhadap defisit pergulatan hidup) mengambil pelajaran untuk membangkitkan keberanian.',
+        repetition: 'mg/bln'
+      },
+      {
+        id: 'brn_7',
+        category: 'KEBERANIAN',
+        title: '7. Learning by doing di medan peran sulit',
+        desc: 'Learning by doing: ketika medan peran tidak mudah.',
+        repetition: 'harian'
+      },
+
+      // MANAJEMEN ENERGI (Hidup Balance - Mental Health)
+      {
+        id: 'en_1',
+        category: 'MANAJEMEN ENERGI',
+        title: '1. TIDUR: 7-8 jam (malam 6-7j + siang 30-45m)',
+        desc: 'TIDUR: 7-8 jam = malam 6-7 jam + siang 30-45 menit.',
+        repetition: 'harian'
+      },
+      {
+        id: 'en_2',
+        category: 'MANAJEMEN ENERGI',
+        title: '2. Makan: 3x sehari gizi seimbang & cukup',
+        desc: 'Makan: 3x sehari - gizi lauk sayur buah minum = cukup.',
+        repetition: 'harian'
+      },
+      {
+        id: 'en_3',
+        category: 'MANAJEMEN ENERGI',
+        title: '3. Pengendalian diri minuman GULA',
+        desc: 'Pengendalian diri trend minuman GULA: untuk stabilisasi emosi - mood.',
+        repetition: 'harian'
+      },
+      {
+        id: 'en_4',
+        category: 'MANAJEMEN ENERGI',
+        title: '4. Olah raga: mandiri & bersama',
+        desc: 'Olah raga: mandiri & bersama (solid, pergaulan, keceriaan).',
+        repetition: 'harian'
+      },
+      {
+        id: 'en_5',
+        category: 'MANAJEMEN ENERGI',
+        title: '5. Medsos seimbang (maks 2 jam & SOP)',
+        desc: 'Medsos seimbang: tidak candu (2 jam) & SOP (game film: non jam kerja).',
+        repetition: 'harian'
+      },
+      {
+        id: 'en_6',
+        category: 'MANAJEMEN ENERGI',
+        title: '6. Stop chat koordinasi jam 19.00',
+        desc: 'Stop chat koordinasi: jam 19.00 kecuali urgent.',
+        repetition: 'harian'
+      },
+      {
+        id: 'en_7',
+        category: 'MANAJEMEN ENERGI',
+        title: '7. Relaksasi - refreshing - olah rasa',
+        desc: 'Relaksasi - refreshing: jangan lupa bahagia - menikmati hidup - olah rasa berhenti sejenak (jeda - cooling down), kuliner, brayak\'an, hobby, humor, perjalanan, rekreasi, hal baru, aktualisasi, memasak, keluarga, silaturrahim, nostalgia, deep talk, konsultasi, menghargai diri, me time.',
+        repetition: 'mg/bln'
+      },
+      {
+        id: 'en_8',
+        category: 'MANAJEMEN ENERGI',
+        title: '8. Spiritual & ketuhanan',
+        desc: 'Spiritual: untuk perasaan Ketuhanan & menghadapi godaan rasa, bisikan syetan / jin & moral hazard (sholat khusyu\', sholat tahajud, berdo\'a, i\'tikaf, syukur, istighfar, ziarah kubur/dzikrul maut, meditasi, refleksi sejarah, pelajari ayat-ayat AQ, merenung, dzikir/mengingat Allah).',
+        repetition: 'mingguan'
+      },
+      {
+        id: 'en_9',
+        category: 'MANAJEMEN ENERGI',
+        title: '9. Wirid - doktrin kejiwaan & ikrar',
+        desc: 'Wirid - doktrin kejiwaan: (= rasionalitas wirid tradisional) ikrar memulai aktifitas, do\'a-do\'a, visi-visi, tekad-tekad, rencana-rencana, urgent-urgent.',
+        repetition: 'mingguan'
+      },
+      {
+        id: 'en_10',
+        category: 'MANAJEMEN ENERGI',
+        title: '10. Menjaga fokus & update target/project',
+        desc: 'Menjaga fokus & update: rencana-rencana, target-target kerja & project diri.',
+        repetition: 'mg/bln'
+      }
+    ];
+
+    const OUTCOME_FIELDS = [
+      { key: 'ips', label: '1. IPS', placeholder: 'Contoh: 3.85' },
+      { key: 'ipk', label: '2. IPK', placeholder: 'Contoh: 3.82' },
+      { key: 'kerkel', label: '3. Kerkel (Kerja Kelompok)', placeholder: 'Capaian / progres kerkel...' },
+      { key: 'keaktifan_kelas', label: '4. Keaktifan Kelas', placeholder: 'Frekuensi bertanya/diskusi...' },
+      { key: 'dt', label: '5. DT', placeholder: 'Capaian DT bulan ini...' },
+      { key: 'hasil_kadin', label: '6. Hasil Kadin', placeholder: 'Output / dampak kadin...' },
+      { key: 'hasil_ngajar_sm', label: '7. Hasil Ngajar SM', placeholder: 'Evaluasi & hasil ngajar SM...' },
+      { key: 'humas_duksos', label: '8. Humas / Duksos', placeholder: 'Capaian humas / duksos...' },
+      { key: 'peran_lain', label: '9. Peran Lain & Karya Produksi', placeholder: 'Karya, tulisan, atau peran lainnya...' }
+    ];
+
+    const MONTH_NAMES_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const DAY_NAMES_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE & STORAGE
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'logday_habit_tracker_v1';
+    const GAS_URL_KEY = 'logday_gas_webapp_url';
+
+    let appState = {
+      habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+      logs: {}, // keyed by "YYYY-MM": { checks: {}, weeklyNotes: {}, outcomes: {} }
+      lastUpdated: new Date().toISOString()
+    };
+
+    // Default to December 2026 ("2026-12")
+    let currentMonthKey = '2026-12';
+    let currentCategoryFilter = 'ALL';
+    let collapsedCategories = {};
+    let selectedHabitIdForModal = null;
+    let syncTimeout = null;
+
+    // Chart instances
+    let dailyChartInstance = null;
+    let radarChartInstance = null;
+    let weeklyChartInstance = null;
+    let annualChartInstance = null;
+
+    // ---------------------------------------------------------
+    // 3. INITIALIZATION
+    // ---------------------------------------------------------
+    function initApp() {
+      loadFromLocalStorage();
+      document.getElementById('monthPicker').value = currentMonthKey;
+      updateCloudStatusUI();
+      ensureMonthDataExists(currentMonthKey);
+      renderAll();
+
+      // Auto-pull from cloud on startup if GAS URL is configured
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      if (gasUrl) {
+        syncPullFromCloud(true);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.habits) && parsed.habits.length > 0) {
+            appState.habits = parsed.habits;
+          }
+          if (parsed && parsed.logs) {
+            appState.logs = parsed.logs;
+          }
+          if (parsed && parsed.lastUpdated) {
+            appState.lastUpdated = parsed.lastUpdated;
+          }
+        }
+      } catch (e) {
+        console.error('Gagal memuat data lokal:', e);
+      }
+    }
+
+    function saveState() {
+      appState.lastUpdated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      scheduleCloudPush();
+    }
+
+    function ensureMonthDataExists(monthKey) {
+      if (!appState.logs[monthKey]) {
+        appState.logs[monthKey] = {
+          checks: {},
+          weeklyNotes: {},
+          outcomes: {}
+        };
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. CALENDAR & WEEK STRUCTURE ENGINE (M1 - M5)
+    // ---------------------------------------------------------
+    function getMonthStructure(monthKey) {
+      const [yearStr, monthStr] = monthKey.split('-');
+      const year = parseInt(yearStr, 10);
+      const monthIndex = parseInt(monthStr, 10) - 1; // 0-indexed (11 = Dec)
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+      // Group days into calendar weeks (Monday-based weeks, M1, M2, ...)
+      // For December 2026:
+      // Dec 1 is Tue -> M1: 1-6 (6 days), M2: 7-13 (7 days), M3: 14-20 (7 days), M4: 21-27 (7 days), M5: 28-31 (4 days) => 5 weeks!
+      const weeks = [];
+      let currentWeekDays = [];
+      let weekNumber = 1;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, monthIndex, day);
+        const dayOfWeek = dateObj.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+
+        // Start a new week on Monday (if not the very first day of month)
+        if (day > 1 && dayOfWeek === 1) {
+          weeks.push({
+            code: `M${weekNumber}`,
+            label: `Minggu ${weekNumber}`,
+            days: currentWeekDays
+          });
+          weekNumber++;
+          currentWeekDays = [];
+        }
+
+        currentWeekDays.push({
+          day,
+          dayName: DAY_NAMES_SHORT[dayOfWeek],
+          isWeekend: dayOfWeek === 0 || dayOfWeek === 6
+        });
+      }
+
+      if (currentWeekDays.length > 0) {
+        weeks.push({
+          code: `M${weekNumber}`,
+          label: `Minggu ${weekNumber}`,
+          days: currentWeekDays
+        });
+      }
+
+      return {
+        year,
+        monthIndex,
+        monthName: MONTH_NAMES_ID[monthIndex],
+        fullTitle: `${MONTH_NAMES_ID[monthIndex]} ${year}`,
+        daysInMonth,
+        weeks
+      };
+    }
+
+    // ---------------------------------------------------------
+    // 5. NAVIGATION & MONTH SWITCHING
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      const dashView = document.getElementById('view-dashboard');
+      const trackerView = document.getElementById('view-tracker');
+      const tabDash = document.getElementById('tab-dashboard');
+      const tabTracker = document.getElementById('tab-tracker');
+
+      if (tabName === 'dashboard') {
+        dashView.classList.remove('hidden');
+        trackerView.classList.add('hidden');
+        tabDash.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow';
+        tabTracker.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-brand-200 hover:text-white';
+        renderDashboard();
+      } else {
+        dashView.classList.add('hidden');
+        trackerView.classList.remove('hidden');
+        tabTracker.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow';
+        tabDash.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-brand-200 hover:text-white';
+        renderTrackerView();
+      }
+    }
+
+    function changeMonth(delta) {
+      const [y, m] = currentMonthKey.split('-').map(Number);
+      const newDate = new Date(y, m - 1 + delta, 1);
+      const newKey = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`;
+      currentMonthKey = newKey;
+      document.getElementById('monthPicker').value = currentMonthKey;
+      ensureMonthDataExists(currentMonthKey);
+      renderAll();
+    }
+
+    function onMonthPickerChange(val) {
+      if (!val) return;
+      currentMonthKey = val;
+      ensureMonthDataExists(currentMonthKey);
+      renderAll();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderTrackerView();
+    }
+
+    // ---------------------------------------------------------
+    // 6. TRACKER TABLE, WEEKLY NOTES & OUTCOMES RENDERING
+    // ---------------------------------------------------------
+    function setCategoryFilter(cat) {
+      currentCategoryFilter = cat;
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white transition';
+        } else {
+          btn.className = 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition';
+        }
+      });
+      renderTrackerTable();
+    }
+
+    function toggleCategoryCollapse(cat) {
+      collapsedCategories[cat] = !collapsedCategories[cat];
+      renderTrackerTable();
+    }
+
+    function renderTrackerView() {
+      const struct = getMonthStructure(currentMonthKey);
+      document.getElementById('notesMonthLabel').textContent = struct.fullTitle;
+      document.getElementById('outcomeMonthLabel').textContent = struct.fullTitle;
+
+      renderTrackerTable();
+      renderWeeklyNotes();
+      renderOutcomesForm();
+    }
+
+    function renderTrackerTable() {
+      const struct = getMonthStructure(currentMonthKey);
+      const monthData = appState.logs[currentMonthKey];
+      const repFilter = document.getElementById('repFilter').value;
+      const table = document.getElementById('logdayTable');
+
+      // Check if today falls in this month
+      const now = new Date();
+      const isCurrentRealMonth = now.getFullYear() === struct.year && now.getMonth() === struct.monthIndex;
+      const todayDate = isCurrentRealMonth ? now.getDate() : -1;
+
+      // Build THEAD (Row 1: Week Headers M1..M5; Row 2: Day numbers & Day names)
+      let theadHtml = `
+        <thead>
+          <tr class="bg-brand-900 text-white text-xs">
+            <th rowspan="2" class="sticky-col sticky-col-shadow bg-brand-900 px-4 py-3 text-left font-extrabold min-w-[260px] sm:min-w-[330px] border-r border-brand-700">
+              <div class="flex items-center justify-between">
+                <span>KUALIFIKASI PROSES (KEGIATAN)</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-700 text-brand-100">REPETISI</span>
+              </div>
+            </th>
+      `;
+
+      struct.weeks.forEach((week, idx) => {
+        const startDay = week.days[0].day;
+        const endDay = week.days[week.days.length - 1].day;
+        const weekBg = idx % 2 === 0 ? 'bg-brand-800' : 'bg-brand-900';
+        theadHtml += `
+          <th colspan="${week.days.length}" class="${weekBg} px-2 py-2 text-center font-bold border-r border-brand-700">
+            <div class="text-xs tracking-wide">${week.code} (${week.label})</div>
+            <div class="text-[10px] font-normal text-brand-200">Tgl ${startDay}–${endDay}</div>
+          </th>
+        `;
+      });
+
+      theadHtml += `
+            <th rowspan="2" class="bg-brand-950 px-3 py-3 text-center font-bold min-w-[76px]">
+              Capaian
+            </th>
+          </tr>
+          <tr class="bg-brand-50 text-brand-900 text-[11px] border-b border-brand-200">
+      `;
+
+      struct.weeks.forEach(week => {
+        week.days.forEach(d => {
+          const isToday = d.day === todayDate;
+          const thClass = isToday
+            ? 'bg-brand-600 text-white font-extrabold'
+            : d.isWeekend
+              ? 'bg-brand-100/70 text-brand-800 font-semibold'
+              : 'bg-brand-50 text-slate-600 font-semibold';
+          theadHtml += `
+            <th class="${thClass} px-1 py-1.5 text-center min-w-[34px] border-r border-brand-100">
+              <div>${d.day}</div>
+              <div class="text-[9px] opacity-80">${d.dayName}</div>
+            </th>
+          `;
+        });
+      });
+
+      theadHtml += `</tr></thead>`;
+
+      // Group habits by category
+      const categories = ['KULTUR PERJUANGAN', 'AKAL', 'KEBERANIAN', 'MANAJEMEN ENERGI'];
+      let tbodyHtml = `<tbody class="divide-y divide-slate-100 text-xs">`;
+
+      categories.forEach(cat => {
+        if (currentCategoryFilter !== 'ALL' && currentCategoryFilter !== cat) return;
+
+        const catHabits = appState.habits.filter(h => {
+          const matchCat = h.category === cat;
+          const matchRep = repFilter === 'ALL' || h.repetition === repFilter;
+          return matchCat && matchRep;
+        });
+
+        if (catHabits.length === 0) return;
+
+        const isCollapsed = !!collapsedCategories[cat];
+        const catProgress = calculateCategoryProgress(cat, currentMonthKey);
+
+        // Category Banner Row
+        tbodyHtml += `
+          <tr class="bg-gradient-to-r from-brand-100/90 to-brand-50/70 border-y border-brand-200">
+            <td class="sticky-col sticky-col-shadow bg-brand-100 px-4 py-2.5 font-extrabold text-brand-950 border-r border-brand-200">
+              <button onclick="toggleCategoryCollapse('${cat}')" class="flex items-center justify-between w-full text-left gap-2">
+                <span class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-brand-700 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                  <span>${cat}</span>
+                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-brand-800 border border-brand-200">
+                  ${catProgress.percentage}%
+                </span>
+              </button>
+            </td>
+            <td colspan="${struct.daysInMonth + 1}" class="px-3 py-2 text-[11px] text-brand-700 font-medium">
+              ${catHabits.length} rincian pembiasaan • Klik nama pilar untuk melipat/membuka
+            </td>
+          </tr>
+        `;
+
+        if (!isCollapsed) {
+          catHabits.forEach(habit => {
+            const habitProg = calculateHabitProgress(habit, currentMonthKey);
+            const repBadgeStyle =
+              habit.repetition === 'harian'
+                ? 'bg-sky-100 text-sky-800 border-sky-200'
+                : habit.repetition === 'mingguan'
+                  ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                  : 'bg-blue-900 text-white border-blue-950';
+
+            tbodyHtml += `
+              <tr class="bg-white hover:bg-brand-50/40 transition-colors group">
+                <td class="sticky-col sticky-col-shadow bg-white group-hover:bg-brand-50/90 px-4 py-2.5 border-r border-slate-200">
+                  <div class="flex items-start justify-between gap-2">
+                    <button onclick="openHabitDetailModal('${habit.id}')" class="text-left font-semibold text-slate-800 hover:text-brand-700 transition leading-snug line-clamp-2" title="${habit.desc}">
+                      ${habit.title}
+                    </button>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold border uppercase ${repBadgeStyle}">
+                      ${habit.repetition}
+                    </span>
+                  </div>
+                </td>
+            `;
+
+            // Render Checkboxes based on repetition type!
+            if (habit.repetition === 'harian') {
+              struct.weeks.forEach(week => {
+                week.days.forEach(d => {
+                  const checkKey = `${habit.id}_d_${d.day}`;
+                  const isChecked = !!monthData.checks[checkKey];
+                  const cellBg = d.day === todayDate ? 'bg-brand-50/80' : d.isWeekend ? 'bg-slate-50/70' : '';
+                  tbodyHtml += `
+                    <td class="${cellBg} p-1 text-center border-r border-slate-100">
+                      <input type="checkbox"
+                        class="habit-checkbox"
+                        ${isChecked ? 'checked' : ''}
+                        onchange="toggleCheck('${checkKey}', this.checked)"
+                        aria-label="${habit.title} tanggal ${d.day}"
+                      />
+                    </td>
+                  `;
+                });
+              });
+            } else if (habit.repetition === 'mingguan') {
+              // 1 wide checkbox per week block (M1..M5)
+              struct.weeks.forEach(week => {
+                const checkKey = `${habit.id}_w_${week.code}`;
+                const isChecked = !!monthData.checks[checkKey];
+                tbodyHtml += `
+                  <td colspan="${week.days.length}" class="p-1.5 text-center border-r border-brand-100 bg-indigo-50/20">
+                    <div class="flex items-center justify-center">
+                      <input type="checkbox"
+                        class="habit-checkbox habit-checkbox-weekly"
+                        ${isChecked ? 'checked' : ''}
+                        onchange="toggleCheck('${checkKey}', this.checked)"
+                        title="Centang target ${week.code} (${week.label})"
+                      />
+                    </div>
+                  </td>
+                `;
+              });
+            } else {
+              // 'mg/bln': 1 monthly target checkbox spanning across all days of the month
+              const checkKey = `${habit.id}_m`;
+              const isChecked = !!monthData.checks[checkKey];
+              tbodyHtml += `
+                <td colspan="${struct.daysInMonth}" class="p-1.5 text-center border-r border-brand-100 bg-brand-50/30">
+                  <div class="flex items-center justify-center gap-2">
+                    <input type="checkbox"
+                      class="habit-checkbox habit-checkbox-monthly"
+                      ${isChecked ? 'checked' : ''}
+                      onchange="toggleCheck('${checkKey}', this.checked)"
+                      title="Centang capaian bulanan"
+                    />
+                    <span class="text-[11px] font-semibold text-brand-800">${isChecked ? 'Tercapai Bulan Ini' : 'Target Bulanan'}</span>
+                  </div>
+                </td>
+              `;
+            }
+
+            // Progress column on far right
+            const badgeColor =
+              habitProg.percentage >= 80
+                ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                : habitProg.percentage >= 50
+                  ? 'text-brand-700 bg-brand-50 border-brand-200'
+                  : 'text-slate-600 bg-slate-100 border-slate-200';
+
+            tbodyHtml += `
+                <td class="px-2 py-2 text-center font-bold">
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] border ${badgeColor}">
+                    ${habitProg.percentage}%
+                  </span>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      });
+
+      tbodyHtml += `</tbody>`;
+      table.innerHTML = theadHtml + tbodyHtml;
+    }
+
+    function toggleCheck(checkKey, isChecked) {
+      ensureMonthDataExists(currentMonthKey);
+      if (isChecked) {
+        appState.logs[currentMonthKey].checks[checkKey] = true;
+      } else {
+        delete appState.logs[currentMonthKey].checks[checkKey];
+      }
+      saveState();
+      renderTrackerTable();
+    }
+
+    function renderWeeklyNotes() {
+      const struct = getMonthStructure(currentMonthKey);
+      const monthData = appState.logs[currentMonthKey];
+      const grid = document.getElementById('weeklyNotesGrid');
+
+      // Adjust grid columns dynamically (4 cols for 4-week months, 5 cols for 5-week months like December)
+      grid.className =
+        struct.weeks.length === 5
+          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4'
+          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+
+      grid.innerHTML = struct.weeks
+        .map(week => {
+          const startDay = week.days[0].day;
+          const endDay = week.days[week.days.length - 1].day;
+          const noteVal = monthData.weeklyNotes[week.code] || '';
+          return `
+            <div class="rounded-xl border border-brand-200/80 bg-brand-50/40 p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-extrabold text-xs text-brand-900 bg-brand-100 px-2.5 py-0.5 rounded-md">
+                  ${week.code} • ${week.label}
+                </span>
+                <span class="text-[11px] font-semibold text-slate-500">Tgl ${startDay}–${endDay}</span>
+              </div>
+              <textarea
+                rows="4"
+                oninput="updateWeeklyNote('${week.code}', this.value)"
+                placeholder="Catatan evaluasi, kendala, atau insight ${week.code}..."
+                class="w-full flex-1 text-xs bg-white border border-brand-200 rounded-lg p-2.5 text-slate-700 focus:outline-none focus:border-brand-600 resize-y leading-relaxed"
+              >${noteVal}</textarea>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateWeeklyNote(weekCode, text) {
+      ensureMonthDataExists(currentMonthKey);
+      appState.logs[currentMonthKey].weeklyNotes[weekCode] = text;
+      saveState();
+    }
+
+    function renderOutcomesForm() {
+      const monthData = appState.logs[currentMonthKey];
+      const grid = document.getElementById('outcomesFormGrid');
+
+      grid.innerHTML = OUTCOME_FIELDS.map(field => {
+        const val = monthData.outcomes[field.key] || '';
+        return `
+          <div class="bg-slate-50/80 border border-slate-200/90 rounded-xl p-3">
+            <label class="block text-xs font-bold text-brand-900 mb-1">${field.label}</label>
+            <input
+              type="text"
+              value="${val.replace(/"/g, '&quot;')}"
+              oninput="updateOutcomeField('${field.key}', this.value)"
+              placeholder="${field.placeholder}"
+              class="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-brand-600"
+            />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateOutcomeField(key, val) {
+      ensureMonthDataExists(currentMonthKey);
+      appState.logs[currentMonthKey].outcomes[key] = val;
+      saveState();
+    }
+
+    // ---------------------------------------------------------
+    // 7. ANALYTICS & MACRO DASHBOARD CALCULATIONS
+    // ---------------------------------------------------------
+    function calculateHabitProgress(habit, monthKey) {
+      const struct = getMonthStructure(monthKey);
+      const checks = (appState.logs[monthKey] && appState.logs[monthKey].checks) || {};
+      let completed = 0;
+      let total = 1;
+
+      if (habit.repetition === 'harian') {
+        total = struct.daysInMonth;
+        for (let d = 1; d <= struct.daysInMonth; d++) {
+          if (checks[`${habit.id}_d_${d}`]) completed++;
+        }
+      } else if (habit.repetition === 'mingguan') {
+        total = struct.weeks.length;
+        struct.weeks.forEach(w => {
+          if (checks[`${habit.id}_w_${w.code}`]) completed++;
+        });
+      } else {
+        total = 1;
+        if (checks[`${habit.id}_m`]) completed = 1;
+      }
+
+      return {
+        completed,
+        total,
+        percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+      };
+    }
+
+    function calculateCategoryProgress(category, monthKey) {
+      const habits = appState.habits.filter(h => h.category === category);
+      let completed = 0;
+      let total = 0;
+      habits.forEach(h => {
+        const p = calculateHabitProgress(h, monthKey);
+        completed += p.completed;
+        total += p.total;
+      });
+      return {
+        completed,
+        total,
+        percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+      };
+    }
+
+    function calculateOverallMonthStats(monthKey) {
+      let completed = 0;
+      let total = 0;
+      appState.habits.forEach(h => {
+        const p = calculateHabitProgress(h, monthKey);
+        completed += p.completed;
+        total += p.total;
+      });
+      return {
+        completed,
+        total,
+        percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+      };
+    }
+
+    function renderDashboard() {
+      const struct = getMonthStructure(currentMonthKey);
+      ensureMonthDataExists(currentMonthKey);
+      const monthData = appState.logs[currentMonthKey];
+
+      document.getElementById('dashMonthTitle').textContent = struct.fullTitle;
+      document.getElementById('weeklyChartMonthLabel').textContent = struct.monthName;
+      document.getElementById('annualChartYearLabel').textContent = struct.year;
+
+      // 1. Overall KPI
+      const overall = calculateOverallMonthStats(currentMonthKey);
+      document.getElementById('kpi-percentage').textContent = `${overall.percentage}%`;
+      document.getElementById('kpi-fraction').textContent = `(${overall.completed} / ${overall.total} poin)`;
+      document.getElementById('kpi-progress-bar').style.width = `${overall.percentage}%`;
+
+      // 2. Top Pillar KPI
+      const categories = ['KULTUR PERJUANGAN', 'AKAL', 'KEBERANIAN', 'MANAJEMEN ENERGI'];
+      const pillarScores = categories.map(cat => ({
+        name: cat,
+        ...calculateCategoryProgress(cat, currentMonthKey)
+      }));
+      const sortedPillars = [...pillarScores].sort((a, b) => b.percentage - a.percentage);
+      const bestPillar = sortedPillars[0];
+      document.getElementById('kpi-top-pillar').textContent = bestPillar ? bestPillar.name : '-';
+      document.getElementById('kpi-top-pillar-sub').textContent = bestPillar
+        ? `Capaian ${bestPillar.percentage}% (${bestPillar.completed}/${bestPillar.total})`
+        : 'Belum ada data';
+
+      // 3. Weekly Notes Count KPI
+      const filledNotes = struct.weeks.filter(
+        w => monthData.weeklyNotes[w.code] && monthData.weeklyNotes[w.code].trim().length > 0
+      ).length;
+      document.getElementById('kpi-notes-count').textContent = `${filledNotes} / ${struct.weeks.length} Minggu`;
+
+      // 4. Annual Average KPI & Monthly Array
+      const monthlyPercentages = [];
+      let activeMonthsSum = 0;
+      let activeMonthsCount = 0;
+      for (let m = 1; m <= 12; m++) {
+        const mKey = `${struct.year}-${String(m).padStart(2, '0')}`;
+        const stat = calculateOverallMonthStats(mKey);
+        monthlyPercentages.push(stat.percentage);
+        if (stat.completed > 0) {
+          activeMonthsSum += stat.percentage;
+          activeMonthsCount++;
+        }
+      }
+      const yearlyAvg = activeMonthsCount > 0 ? Math.round(activeMonthsSum / activeMonthsCount) : 0;
+      document.getElementById('kpi-yearly-avg').textContent = `${yearlyAvg}%`;
+      document.getElementById('kpi-yearly-sub').textContent = `Rata-rata dari ${activeMonthsCount} bulan aktif (${struct.year})`;
+
+      // Render Charts
+      renderDailyTrendChart(struct, monthData);
+      renderPillarRadarChart(pillarScores);
+      renderWeeklyBarChart(struct, monthData);
+      renderAnnualBarChart(monthlyPercentages);
+      renderDashboardOutcomesPreview(struct, monthData);
+    }
+
+    function renderDailyTrendChart(struct, monthData) {
+      const ctx = document.getElementById('dailyTrendChart').getContext('2d');
+      const dailyHabits = appState.habits.filter(h => h.repetition === 'harian');
+      const labels = [];
+      const dataPoints = [];
+
+      for (let d = 1; d <= struct.daysInMonth; d++) {
+        labels.push(`${d}`);
+        if (dailyHabits.length === 0) {
+          dataPoints.push(0);
+        } else {
+          let done = 0;
+          dailyHabits.forEach(h => {
+            if (monthData.checks[`${h.id}_d_${d}`]) done++;
+          });
+          dataPoints.push(Math.round((done / dailyHabits.length) * 100));
+        }
+      }
+
+      if (dailyChartInstance) dailyChartInstance.destroy();
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+      gradient.addColorStop(0, 'rgba(37, 99, 235, 0.35)');
+      gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+      dailyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Konsistensi Harian (%)',
+              data: dataPoints,
+              borderColor: '#2563eb',
+              backgroundColor: gradient,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#1d4ed8'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => `Tanggal ${items[0].label} ${struct.monthName}`,
+                label: item => `Capaian: ${item.raw}%`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: val => `${val}%`, font: { size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            x: {
+              ticks: { font: { size: 10 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderPillarRadarChart(pillarScores) {
+      const ctx = document.getElementById('pillarRadarChart').getContext('2d');
+      if (radarChartInstance) radarChartInstance.destroy();
+
+      radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Kultur Perjuangan', 'Akal', 'Keberanian', 'Manajemen Energi'],
+          datasets: [
+            {
+              label: 'Capaian (%)',
+              data: pillarScores.map(p => p.percentage),
+              backgroundColor: 'rgba(37, 99, 235, 0.22)',
+              borderColor: '#1d4ed8',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#1e3a8a',
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { stepSize: 25, display: false },
+              pointLabels: { font: { size: 11, weight: 'bold' }, color: '#1e3a8a' },
+              grid: { color: '#dbeafe' },
+              angleLines: { color: '#dbeafe' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderWeeklyBarChart(struct, monthData) {
+      const ctx = document.getElementById('weeklyBarChart').getContext('2d');
+      const labels = struct.weeks.map(w => `${w.code} (${w.days[0].day}-${w.days[w.days.length - 1].day})`);
+      const weeklyPercentages = struct.weeks.map(week => {
+        let done = 0;
+        let total = 0;
+
+        appState.habits.forEach(h => {
+          if (h.repetition === 'harian') {
+            total += week.days.length;
+            week.days.forEach(d => {
+              if (monthData.checks[`${h.id}_d_${d.day}`]) done++;
+            });
+          } else if (h.repetition === 'mingguan') {
+            total += 1;
+            if (monthData.checks[`${h.id}_w_${week.code}`]) done++;
+          }
+        });
+
+        return total > 0 ? Math.round((done / total) * 100) : 0;
+      });
+
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+      weeklyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Skor Pekan (%)',
+              data: weeklyPercentages,
+              backgroundColor: ['#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a'],
+              borderRadius: 8,
+              maxBarThickness: 44
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => `${v}%`, font: { size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAnnualBarChart(monthlyPercentages) {
+      const ctx = document.getElementById('annualBarChart').getContext('2d');
+      if (annualChartInstance) annualChartInstance.destroy();
+
+      annualChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+          datasets: [
+            {
+              label: 'Konsistensi Bulanan (%)',
+              data: monthlyPercentages,
+              backgroundColor: monthlyPercentages.map((_, idx) =>
+                idx === getMonthStructure(currentMonthKey).monthIndex ? '#1d4ed8' : '#93c5fd'
+              ),
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => `${v}%`, font: { size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDashboardOutcomesPreview(struct, monthData) {
+      const container = document.getElementById('dashboardOutcomesPreview');
+
+      // Left card: Outcomes summary
+      const filledOutcomes = OUTCOME_FIELDS.filter(
+        f => monthData.outcomes[f.key] && monthData.outcomes[f.key].trim() !== ''
+      );
+
+      let outcomeHtml = `
+        <div class="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+          <div class="text-xs font-extrabold text-brand-900 uppercase tracking-wider mb-2.5">Kualifikasi Hasil / Produksi</div>
+      `;
+      if (filledOutcomes.length === 0) {
+        outcomeHtml += `<p class="text-xs text-slate-500 italic">Belum ada data hasil produksi yang diisi pada bulan ${struct.fullTitle}.</p>`;
+      } else {
+        outcomeHtml += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
+        filledOutcomes.forEach(f => {
+          outcomeHtml += `
+            <div class="bg-white rounded-lg px-3 py-2 border border-brand-100 text-xs">
+              <span class="text-slate-400 block text-[10px] font-bold">${f.label}</span>
+              <span class="font-bold text-slate-800">${monthData.outcomes[f.key]}</span>
+            </div>
+          `;
+        });
+        outcomeHtml += `</div>`;
+      }
+      outcomeHtml += `</div>`;
+
+      // Right card: Weekly notes summary
+      let notesHtml = `
+        <div class="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+          <div class="text-xs font-extrabold text-brand-900 uppercase tracking-wider mb-2.5">Catatan Evaluasi Mingguan (${struct.weeks.map(w => w.code).join(', ')})</div>
+          <div class="space-y-2">
+      `;
+      struct.weeks.forEach(w => {
+        const txt = monthData.weeklyNotes[w.code] || '';
+        notesHtml += `
+          <div class="bg-white rounded-lg px-3 py-2 border border-brand-100 text-xs flex items-start gap-2">
+            <span class="font-extrabold text-brand-700 shrink-0">${w.code}:</span>
+            <span class="${txt ? 'text-slate-700' : 'text-slate-400 italic'}">${txt || 'Belum ada catatan'}</span>
+          </div>
+        `;
+      });
+      notesHtml += `</div></div>`;
+
+      container.innerHTML = outcomeHtml + notesHtml;
+    }
+
+    // ---------------------------------------------------------
+    // 8. MODALS (DETAIL HABIT, ADD HABIT, CLOUD SYNC)
+    // ---------------------------------------------------------
+    function openHabitDetailModal(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      selectedHabitIdForModal = habitId;
+
+      const prog = calculateHabitProgress(habit, currentMonthKey);
+      document.getElementById('modalHabitCategory').textContent = habit.category;
+      document.getElementById('modalHabitTitle').textContent = habit.title;
+      document.getElementById('modalHabitDesc').textContent = habit.desc || habit.title;
+      document.getElementById('modalHabitRep').textContent = habit.repetition;
+      document.getElementById('modalHabitStats').textContent = `${prog.percentage}% (${prog.completed}/${prog.total})`;
+
+      document.getElementById('habitDetailModal').classList.remove('hidden');
+    }
+
+    function closeHabitDetailModal() {
+      document.getElementById('habitDetailModal').classList.add('hidden');
+      selectedHabitIdForModal = null;
+    }
+
+    function deleteCurrentHabit() {
+      if (!selectedHabitIdForModal) return;
+      if (!confirm('Hapus kegiatan ini dari daftar LogDay Anda?')) return;
+      appState.habits = appState.habits.filter(h => h.id !== selectedHabitIdForModal);
+      saveState();
+      closeHabitDetailModal();
+      renderAll();
+    }
+
+    function openAddHabitModal() {
+      document.getElementById('addHabitModal').classList.remove('hidden');
+    }
+
+    function closeAddHabitModal() {
+      document.getElementById('addHabitModal').classList.add('hidden');
+    }
+
+    function handleAddHabit(e) {
+      e.preventDefault();
+      const cat = document.getElementById('newHabitCat').value;
+      const title = document.getElementById('newHabitTitle').value.trim();
+      const desc = document.getElementById('newHabitDesc').value.trim();
+      const rep = document.getElementById('newHabitRep').value;
+
+      if (!title) return;
+
+      const newHabit = {
+        id: 'custom_' + Date.now(),
+        category: cat,
+        title,
+        desc: desc || title,
+        repetition: rep
+      };
+
+      appState.habits.push(newHabit);
+      saveState();
+      closeAddHabitModal();
+      e.target.reset();
+      renderAll();
+    }
+
+    // ---------------------------------------------------------
+    // 9. GOOGLE DRIVE / GOOGLE APPS SCRIPT CLOUD SYNC ENGINE
+    // ---------------------------------------------------------
+    function openCloudModal() {
+      const savedUrl = localStorage.getItem(GAS_URL_KEY) || '';
+      document.getElementById('gasUrlInput').value = savedUrl;
+      document.getElementById('cloudModalFeedback').classList.add('hidden');
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function updateCloudStatusUI(status = 'idle') {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      const dot = document.getElementById('cloudDot');
+      const text = document.getElementById('cloudStatusText');
+
+      if (!gasUrl) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        text.textContent = 'Cloud: Lokal';
+        return;
+      }
+
+      if (status === 'syncing') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping';
+        text.textContent = 'Menyimpan...';
+      } else if (status === 'error') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        text.textContent = 'Gagal Sync';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        text.textContent = 'GDrive Aktif';
+      }
+    }
+
+    function showCloudFeedback(msg, isError = false) {
+      const el = document.getElementById('cloudModalFeedback');
+      el.textContent = msg;
+      el.className = `text-xs font-semibold ${isError ? 'text-rose-600' : 'text-emerald-700'}`;
+      el.classList.remove('hidden');
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url) {
+        localStorage.removeItem(GAS_URL_KEY);
+        updateCloudStatusUI();
+        showCloudFeedback('URL dihapus. Aplikasi berjalan dalam mode penyimpanan lokal.');
+        return;
+      }
+      localStorage.setItem(GAS_URL_KEY, url);
+      updateCloudStatusUI();
+      showCloudFeedback('URL tersimpan! Mencoba menyinkronkan data...');
+      syncPushToCloud();
+    }
+
+    function scheduleCloudPush() {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      if (!gasUrl) return;
+      updateCloudStatusUI('syncing');
+      clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(() => {
+        syncPushToCloud(true);
+      }, 1200);
+    }
+
+    async function syncPushToCloud(silent = false) {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      if (!gasUrl) {
+        if (!silent) showCloudFeedback('Masukkan URL Google Apps Script terlebih dahulu.', true);
+        return;
+      }
+
+      updateCloudStatusUI('syncing');
+      try {
+        // Use text/plain to prevent CORS preflight OPTIONS block on Google Apps Script
+        const response = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            payload: appState
+          })
+        });
+        const result = await response.json();
+        if (result && result.status === 'success') {
+          updateCloudStatusUI('ok');
+          if (!silent) showCloudFeedback('Berhasil tersimpan ke Google Drive Anda!');
+        } else {
+          throw new Error(result.message || 'Respon tidak valid');
+        }
+      } catch (err) {
+        console.error('Cloud Push Error:', err);
+        updateCloudStatusUI('error');
+        if (!silent) showCloudFeedback('Gagal mengirim ke GDrive. Pastikan akses Web App diatur ke "Anyone".', true);
+      }
+    }
+
+    async function syncPullFromCloud(silent = false) {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      if (!gasUrl) {
+        if (!silent) showCloudFeedback('Masukkan URL Google Apps Script terlebih dahulu.', true);
+        return;
+      }
+
+      updateCloudStatusUI('syncing');
+      try {
+        const response = await fetch(`${gasUrl}?action=load`);
+        const result = await response.json();
+        if (result && result.status === 'success' && result.data) {
+          const cloudData = typeof result.data === 'string' ? JSON.parse(result.data) : result.data;
+          if (cloudData && cloudData.logs) {
+            appState = cloudData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            ensureMonthDataExists(currentMonthKey);
+            renderAll();
+          }
+          updateCloudStatusUI('ok');
+          if (!silent) showCloudFeedback('Data terbaru berhasil ditarik dari Google Drive!');
+        } else {
+          updateCloudStatusUI('ok');
+          if (!silent) showCloudFeedback('Terhubung ke GDrive (Database cloud masih kosong, siap diisi).');
+        }
+      } catch (err) {
+        console.error('Cloud Pull Error:', err);
+        updateCloudStatusUI('error');
+        if (!silent) showCloudFeedback('Gagal menarik data dari GDrive. Periksa URL Web App Anda.', true);
+      }
+    }
+
+    function exportDataJson() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute('href', dataStr);
+      dlAnchor.setAttribute('download', `LogDay_Backup_${currentMonthKey}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+    }
+
+    function importDataJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.habits && imported.logs) {
+            appState = imported;
+            saveState();
+            ensureMonthDataExists(currentMonthKey);
+            renderAll();
+            showCloudFeedback('Backup JSON berhasil dipulihkan!');
+          } else {
+            alert('Format file JSON tidak sesuai dengan struktur LogDay.');
+          }
+        } catch (err) {
+          alert('File JSON rusak atau tidak dapat dibaca.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultTemplate() {
+      if (!confirm('Kembalikan daftar kegiatan ke template bawaan LogDay? (Data centang Anda tetap aman)')) return;
+      appState.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
+      saveState();
+      renderAll();
+      showCloudFeedback('Daftar kegiatan berhasil dikembalikan ke template standar LogDay.');
+    }
+
+    // Start Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
