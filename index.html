@@ -228,7 +228,7 @@
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ringkasan Performa & Konsistensi</h2>
           <p class="text-brand-100 text-sm mt-1 max-w-2xl">
-            Pantau grafik capaian latihan pembiasaan kultural, keseimbangan 4 pilar utama, serta evaluasi progres jangka panjang lintas bulan.
+            Pantau grafik capaian latihan pembiasaan, keseimbangan pilar utama, serta evaluasi progres jangka panjang lintas bulan.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -327,11 +327,11 @@
           </div>
         </div>
 
-        <!-- 4 Pillars Radar Chart -->
+        <!-- Active Pillars Radar Chart -->
         <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
           <div class="mb-4">
-            <h3 class="text-base font-bold text-slate-800">Keseimbangan 4 Pilar LogDay</h3>
-            <p class="text-xs text-slate-500">Perbandingan capaian tiap dimensi karakter</p>
+            <h3 class="text-base font-bold text-slate-800">Keseimbangan Pilar LogDay</h3>
+            <p class="text-xs text-slate-500">Perbandingan Akal, Keberanian & Manajemen Energi</p>
           </div>
           <div class="h-72 flex items-center justify-center">
             <canvas id="pillarRadarChart"></canvas>
@@ -410,7 +410,9 @@
             <option value="ALL">Semua Repetisi</option>
             <option value="harian">Harian (Tiap Hari)</option>
             <option value="mingguan">Mingguan (Tiap Pekan)</option>
+            <option value="2x/bln">2x/Bln (2 Sesi Sebulan)</option>
             <option value="mg/bln">Mg/Bln (Target Bulanan)</option>
+            <option value="nilai">Nilai Umum (Acuan)</option>
           </select>
 
           <button onclick="openAddHabitModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition flex items-center gap-1.5">
@@ -426,9 +428,10 @@
       <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-brand-50/80 border border-brand-200/70 rounded-xl text-xs text-brand-900">
         <div class="flex flex-wrap items-center gap-4">
           <span class="font-bold">Panduan Kotak Centang:</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border-2 border-brand-500 bg-white inline-block"></span> <b>Harian:</b> Centang tiap tanggal</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-6 h-3.5 rounded border-2 border-brand-600 bg-slate-50 inline-block"></span> <b>Mingguan:</b> 1 centang per pekan (M1–M5)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-8 h-3.5 rounded border-2 border-brand-800 bg-brand-100 inline-block"></span> <b>Mg/Bln:</b> Centang target bulanan</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border-2 border-brand-500 bg-white inline-block"></span> <b>Harian:</b> Tiap tanggal</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-6 h-3.5 rounded border-2 border-brand-600 bg-slate-50 inline-block"></span> <b>Mingguan:</b> Per pekan (M1–M5)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-flex gap-0.5"><span class="w-3.5 h-3.5 rounded border-2 border-sky-600 bg-white inline-block"></span><span class="w-3.5 h-3.5 rounded border-2 border-sky-600 bg-white inline-block"></span></span> <b>2x/Bln:</b> 2 sesi/bulan (Golden Age)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-7 h-3.5 rounded border-2 border-brand-800 bg-brand-100 inline-block"></span> <b>Mg/Bln:</b> 1x/bulan</span>
         </div>
         <span class="text-brand-700 font-medium">Klik judul kegiatan untuk melihat rincian lengkap</span>
       </div>
@@ -494,7 +497,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: HABIT DETAIL & EDIT                                -->
   <!-- ========================================================= -->
-  <div id="habitDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="habitDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-brand-100 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -538,7 +541,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: ADD NEW HABIT                                      -->
   <!-- ========================================================= -->
-  <div id="addHabitModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="addHabitModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-brand-100 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-slate-900">Tambah Rincian Kegiatan Baru</h3>
@@ -553,10 +556,10 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Pilar / Kategori</label>
           <select id="newHabitCat" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500">
-            <option value="KULTUR PERJUANGAN">KULTUR PERJUANGAN</option>
             <option value="AKAL">AKAL</option>
             <option value="KEBERANIAN">KEBERANIAN</option>
             <option value="MANAJEMEN ENERGI">MANAJEMEN ENERGI</option>
+            <option value="KULTUR PERJUANGAN">KULTUR PERJUANGAN (Nilai Umum)</option>
           </select>
         </div>
 
@@ -575,7 +578,9 @@
           <select id="newHabitRep" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500">
             <option value="harian">Harian (Tiap hari dalam sebulan)</option>
             <option value="mingguan">Mingguan (Tiap pekan M1–M5)</option>
-            <option value="mg/bln">Mg/Bln (Target bulanan)</option>
+            <option value="2x/bln">2x/Bln (2 kotak centang dalam sebulan)</option>
+            <option value="mg/bln">Mg/Bln (1 target bulanan)</option>
+            <option value="nilai">Nilai Umum (Tanpa kotak centang)</option>
           </select>
         </div>
 
@@ -590,7 +595,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: GOOGLE DRIVE / GOOGLE SHEETS CLOUD SYNC SETUP      -->
   <!-- ========================================================= -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-brand-100 space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between">
         <div>
@@ -644,6 +649,9 @@
     </div>
   </div>
 
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-brand-950 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-brand-700 transition-all"></div>
+
   <!-- ========================================================= -->
   <!-- JAVASCRIPT APPLICATION ENGINE                             -->
   <!-- ========================================================= -->
@@ -652,34 +660,34 @@
     // 1. DEFAULT LOGDAY DATA (SESUAI PDF VISI SBY 4)
     // ---------------------------------------------------------
     const DEFAULT_HABITS = [
-      // KULTUR PERJUANGAN
+      // KULTUR PERJUANGAN (Nilai Umum - Tanpa Checklist)
       {
         id: 'kp_1',
         category: 'KULTUR PERJUANGAN',
         title: '1. Memahami & menjalankan 10 KP',
         desc: 'Memahami & menjalankan 10 KP (Induk dari karakter-karakter produktif).',
-        repetition: 'harian'
+        repetition: 'nilai'
       },
       {
         id: 'kp_2',
         category: 'KULTUR PERJUANGAN',
         title: '2. Pengondisian sekretariat (opsional/kontekstual)',
         desc: 'Pengondisian sekretariat: hadir / peran / menginap -> opsional (kontekstual).',
-        repetition: 'harian'
+        repetition: 'nilai'
       },
       {
         id: 'kp_3',
         category: 'KULTUR PERJUANGAN',
         title: '3. Tidak melanggar SOP, hukum organisasi & etika',
         desc: 'Tidak melanggar: SOP, hukum organisasi, kode etik & etika universal.',
-        repetition: 'harian'
+        repetition: 'nilai'
       },
       {
         id: 'kp_4',
         category: 'KULTUR PERJUANGAN',
         title: '4. Kesadaran "rantai tanggung jawab" kultur',
         desc: 'Kesadaran "rantai tanggung jawab" kultur (talent management): teladan, pelatih, penggerak, pioner -> prinsipnya: SOP pemda bab kultur = keteladanan.',
-        repetition: 'harian'
+        repetition: 'nilai'
       },
 
       // AKAL
@@ -729,8 +737,8 @@
         id: 'akal_7',
         category: 'AKAL',
         title: '7. Forum SEJARAH Golden Age (akal)',
-        desc: 'Forum SEJARAH Golden Age: (solusi terhadap defisit pergulatan hidup) mengambil pelajaran untuk membangkitkan akal - rasional - filsafat.',
-        repetition: 'mg/bln'
+        desc: 'Forum SEJARAH Golden Age: (solusi terhadap defisit pergulatan hidup) mengambil pelajaran untuk membangkitkan akal - rasional - filsafat (2x dalam sebulan).',
+        repetition: '2x/bln'
       },
       {
         id: 'akal_8',
@@ -787,8 +795,8 @@
         id: 'brn_6',
         category: 'KEBERANIAN',
         title: '6. Forum SEJARAH Golden Age (keberanian)',
-        desc: 'Forum SEJARAH Golden Age: (solusi terhadap defisit pergulatan hidup) mengambil pelajaran untuk membangkitkan keberanian.',
-        repetition: 'mg/bln'
+        desc: 'Forum SEJARAH Golden Age: (solusi terhadap defisit pergulatan hidup) mengambil pelajaran untuk membangkitkan keberanian (2x dalam sebulan).',
+        repetition: '2x/bln'
       },
       {
         id: 'brn_7',
@@ -938,7 +946,16 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.habits) && parsed.habits.length > 0) {
-            appState.habits = parsed.habits;
+            // Migrate Kultur Perjuangan to non-checklist ('nilai') and Forum Golden Age to '2x/bln'
+            appState.habits = parsed.habits.map(h => {
+              if (h.category === 'KULTUR PERJUANGAN' && ['kp_1', 'kp_2', 'kp_3', 'kp_4'].includes(h.id)) {
+                return { ...h, repetition: 'nilai' };
+              }
+              if (h.id === 'akal_7' || h.id === 'brn_6') {
+                return { ...h, repetition: '2x/bln' };
+              }
+              return h;
+            });
           }
           if (parsed && parsed.logs) {
             appState.logs = parsed.logs;
@@ -950,6 +967,17 @@
       } catch (e) {
         console.error('Gagal memuat data lokal:', e);
       }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
     }
 
     function saveState() {
@@ -978,8 +1006,6 @@
       const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
 
       // Group days into calendar weeks (Monday-based weeks, M1, M2, ...)
-      // For December 2026:
-      // Dec 1 is Tue -> M1: 1-6 (6 days), M2: 7-13 (7 days), M3: 14-20 (7 days), M4: 21-27 (7 days), M5: 28-31 (4 days) => 5 weeks!
       const weeks = [];
       let currentWeekDays = [];
       let weekNumber = 1;
@@ -1179,6 +1205,7 @@
 
         const isCollapsed = !!collapsedCategories[cat];
         const catProgress = calculateCategoryProgress(cat, currentMonthKey);
+        const isInformationalCategory = cat === 'KULTUR PERJUANGAN' || catProgress.isInformational;
 
         // Category Banner Row
         tbodyHtml += `
@@ -1192,12 +1219,14 @@
                   <span>${cat}</span>
                 </span>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-brand-800 border border-brand-200">
-                  ${catProgress.percentage}%
+                  ${isInformationalCategory ? 'Nilai Umum' : `${catProgress.percentage}%`}
                 </span>
               </button>
             </td>
             <td colspan="${struct.daysInMonth + 1}" class="px-3 py-2 text-[11px] text-brand-700 font-medium">
-              ${catHabits.length} rincian pembiasaan • Klik nama pilar untuk melipat/membuka
+              ${isInformationalCategory
+                ? `${catHabits.length} acuan nilai umum kultural (non-checklist) • Klik untuk melipat/membuka`
+                : `${catHabits.length} rincian pembiasaan • Klik nama pilar untuk melipat/membuka`}
             </td>
           </tr>
         `;
@@ -1205,12 +1234,18 @@
         if (!isCollapsed) {
           catHabits.forEach(habit => {
             const habitProg = calculateHabitProgress(habit, currentMonthKey);
-            const repBadgeStyle =
-              habit.repetition === 'harian'
+            const isInfoItem = habit.repetition === 'nilai' || habit.category === 'KULTUR PERJUANGAN';
+            const repBadgeStyle = isInfoItem
+              ? 'bg-slate-100 text-slate-600 border-slate-300'
+              : habit.repetition === 'harian'
                 ? 'bg-sky-100 text-sky-800 border-sky-200'
                 : habit.repetition === 'mingguan'
                   ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
-                  : 'bg-blue-900 text-white border-blue-950';
+                  : habit.repetition === '2x/bln'
+                    ? 'bg-cyan-100 text-cyan-900 border-cyan-300'
+                    : 'bg-blue-900 text-white border-blue-950';
+
+            const repLabel = isInfoItem ? 'Nilai Umum' : habit.repetition;
 
             tbodyHtml += `
               <tr class="bg-white hover:bg-brand-50/40 transition-colors group">
@@ -1220,14 +1255,22 @@
                       ${habit.title}
                     </button>
                     <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold border uppercase ${repBadgeStyle}">
-                      ${habit.repetition}
+                      ${repLabel}
                     </span>
                   </div>
                 </td>
             `;
 
             // Render Checkboxes based on repetition type!
-            if (habit.repetition === 'harian') {
+            if (isInfoItem) {
+              tbodyHtml += `
+                <td colspan="${struct.daysInMonth}" class="px-4 py-2 text-center border-r border-slate-100 bg-slate-50/60">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 italic">
+                    Nilai umum & prinsip dasar kultural (tidak menggunakan checklist)
+                  </span>
+                </td>
+              `;
+            } else if (habit.repetition === 'harian') {
               struct.weeks.forEach(week => {
                 week.days.forEach(d => {
                   const checkKey = `${habit.id}_d_${d.day}`;
@@ -1263,6 +1306,36 @@
                   </td>
                 `;
               });
+            } else if (habit.repetition === '2x/bln') {
+              // 2 checkboxes in a month (e.g., Forum SEJARAH Golden Age)
+              const checkKey1 = `${habit.id}_m_1`;
+              const checkKey2 = `${habit.id}_m_2`;
+              const isChecked1 = !!(monthData.checks[checkKey1] || monthData.checks[`${habit.id}_m`]);
+              const isChecked2 = !!monthData.checks[checkKey2];
+              tbodyHtml += `
+                <td colspan="${struct.daysInMonth}" class="p-1.5 text-center border-r border-brand-100 bg-sky-50/40">
+                  <div class="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                    <label class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white border border-brand-200 shadow-sm cursor-pointer hover:border-brand-500 transition">
+                      <input type="checkbox"
+                        class="habit-checkbox"
+                        ${isChecked1 ? 'checked' : ''}
+                        onchange="toggleCheck('${checkKey1}', this.checked)"
+                        title="Centang Forum Sesi 1 bulan ini"
+                      />
+                      <span class="text-[11px] font-bold ${isChecked1 ? 'text-brand-700' : 'text-slate-600'}">Sesi 1 (Pertemuan 1)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white border border-brand-200 shadow-sm cursor-pointer hover:border-brand-500 transition">
+                      <input type="checkbox"
+                        class="habit-checkbox"
+                        ${isChecked2 ? 'checked' : ''}
+                        onchange="toggleCheck('${checkKey2}', this.checked)"
+                        title="Centang Forum Sesi 2 bulan ini"
+                      />
+                      <span class="text-[11px] font-bold ${isChecked2 ? 'text-brand-700' : 'text-slate-600'}">Sesi 2 (Pertemuan 2)</span>
+                    </label>
+                  </div>
+                </td>
+              `;
             } else {
               // 'mg/bln': 1 monthly target checkbox spanning across all days of the month
               const checkKey = `${habit.id}_m`;
@@ -1283,21 +1356,32 @@
             }
 
             // Progress column on far right
-            const badgeColor =
-              habitProg.percentage >= 80
-                ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                : habitProg.percentage >= 50
-                  ? 'text-brand-700 bg-brand-50 border-brand-200'
-                  : 'text-slate-600 bg-slate-100 border-slate-200';
-
-            tbodyHtml += `
-                <td class="px-2 py-2 text-center font-bold">
-                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] border ${badgeColor}">
-                    ${habitProg.percentage}%
+            if (isInfoItem) {
+              tbodyHtml += `
+                <td class="px-2 py-2 text-center font-semibold">
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[10px] border text-slate-500 bg-slate-100 border-slate-200">
+                    Acuan
                   </span>
                 </td>
               </tr>
-            `;
+              `;
+            } else {
+              const badgeColor =
+                habitProg.percentage >= 80
+                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                  : habitProg.percentage >= 50
+                    ? 'text-brand-700 bg-brand-50 border-brand-200'
+                    : 'text-slate-600 bg-slate-100 border-slate-200';
+
+              tbodyHtml += `
+                  <td class="px-2 py-2 text-center font-bold">
+                    <span class="inline-block px-2 py-0.5 rounded-md text-[11px] border ${badgeColor}">
+                      ${habitProg.percentage}%
+                    </span>
+                  </td>
+                </tr>
+              `;
+            }
           });
         }
       });
@@ -1312,6 +1396,9 @@
         appState.logs[currentMonthKey].checks[checkKey] = true;
       } else {
         delete appState.logs[currentMonthKey].checks[checkKey];
+        if (checkKey.endsWith('_m_1')) {
+          delete appState.logs[currentMonthKey].checks[checkKey.replace('_m_1', '_m')];
+        }
       }
       saveState();
       renderTrackerTable();
@@ -1322,7 +1409,6 @@
       const monthData = appState.logs[currentMonthKey];
       const grid = document.getElementById('weeklyNotesGrid');
 
-      // Adjust grid columns dynamically (4 cols for 4-week months, 5 cols for 5-week months like December)
       grid.className =
         struct.weeks.length === 5
           ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4'
@@ -1390,6 +1476,10 @@
     // 7. ANALYTICS & MACRO DASHBOARD CALCULATIONS
     // ---------------------------------------------------------
     function calculateHabitProgress(habit, monthKey) {
+      if (habit.repetition === 'nilai' || habit.category === 'KULTUR PERJUANGAN') {
+        return { completed: 0, total: 0, percentage: 0, isInformational: true };
+      }
+
       const struct = getMonthStructure(monthKey);
       const checks = (appState.logs[monthKey] && appState.logs[monthKey].checks) || {};
       let completed = 0;
@@ -1405,6 +1495,10 @@
         struct.weeks.forEach(w => {
           if (checks[`${habit.id}_w_${w.code}`]) completed++;
         });
+      } else if (habit.repetition === '2x/bln') {
+        total = 2;
+        if (checks[`${habit.id}_m_1`] || checks[`${habit.id}_m`]) completed++;
+        if (checks[`${habit.id}_m_2`]) completed++;
       } else {
         total = 1;
         if (checks[`${habit.id}_m`]) completed = 1;
@@ -1413,7 +1507,8 @@
       return {
         completed,
         total,
-        percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+        percentage: total > 0 ? Math.round((completed / total) * 100) : 0,
+        isInformational: false
       };
     }
 
@@ -1423,13 +1518,16 @@
       let total = 0;
       habits.forEach(h => {
         const p = calculateHabitProgress(h, monthKey);
-        completed += p.completed;
-        total += p.total;
+        if (!p.isInformational) {
+          completed += p.completed;
+          total += p.total;
+        }
       });
       return {
         completed,
         total,
-        percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+        percentage: total > 0 ? Math.round((completed / total) * 100) : 0,
+        isInformational: total === 0
       };
     }
 
@@ -1438,8 +1536,10 @@
       let total = 0;
       appState.habits.forEach(h => {
         const p = calculateHabitProgress(h, monthKey);
-        completed += p.completed;
-        total += p.total;
+        if (!p.isInformational) {
+          completed += p.completed;
+          total += p.total;
+        }
       });
       return {
         completed,
@@ -1463,26 +1563,27 @@
       document.getElementById('kpi-fraction').textContent = `(${overall.completed} / ${overall.total} poin)`;
       document.getElementById('kpi-progress-bar').style.width = `${overall.percentage}%`;
 
-      // 2. Top Pillar KPI
-      const categories = ['KULTUR PERJUANGAN', 'AKAL', 'KEBERANIAN', 'MANAJEMEN ENERGI'];
-      const pillarScores = categories.map(cat => ({
+      // 2. Top Pillar KPI (only checklist-enabled pillars)
+      const activeCategories = ['AKAL', 'KEBERANIAN', 'MANAJEMEN ENERGI'];
+      const pillarScores = activeCategories.map(cat => ({
         name: cat,
         ...calculateCategoryProgress(cat, currentMonthKey)
       }));
       const sortedPillars = [...pillarScores].sort((a, b) => b.percentage - a.percentage);
       const bestPillar = sortedPillars[0];
-      document.getElementById('kpi-top-pillar').textContent = bestPillar ? bestPillar.name : '-';
-      document.getElementById('kpi-top-pillar-sub').textContent = bestPillar
-        ? `Capaian ${bestPillar.percentage}% (${bestPillar.completed}/${bestPillar.total})`
-        : 'Belum ada data';
+      document.getElementById('kpi-top-pillar').textContent = bestPillar && bestPillar.completed > 0 ? bestPillar.name : '-';
+      document.getElementById('kpi-top-pillar-sub').textContent =
+        bestPillar && bestPillar.completed > 0
+          ? `Capaian ${bestPillar.percentage}% (${bestPillar.completed}/${bestPillar.total})`
+          : 'Belum ada checklist terisi';
 
-      // 3. Weekly Notes Count KPI
-      const filledNotes = struct.weeks.filter(
+      // 3. Weekly Notes KPI
+      const filledNotesCount = struct.weeks.filter(
         w => monthData.weeklyNotes[w.code] && monthData.weeklyNotes[w.code].trim().length > 0
       ).length;
-      document.getElementById('kpi-notes-count').textContent = `${filledNotes} / ${struct.weeks.length} Minggu`;
+      document.getElementById('kpi-notes-count').textContent = `${filledNotesCount} / ${struct.weeks.length} Minggu`;
 
-      // 4. Annual Average KPI & Monthly Array
+      // 4. Yearly Average KPI
       const monthlyPercentages = [];
       let activeMonthsSum = 0;
       let activeMonthsCount = 0;
@@ -1586,7 +1687,7 @@
       radarChartInstance = new Chart(ctx, {
         type: 'radar',
         data: {
-          labels: ['Kultur Perjuangan', 'Akal', 'Keberanian', 'Manajemen Energi'],
+          labels: ['Akal', 'Keberanian', 'Manajemen Energi'],
           datasets: [
             {
               label: 'Capaian (%)',
@@ -1777,11 +1878,17 @@
       selectedHabitIdForModal = habitId;
 
       const prog = calculateHabitProgress(habit, currentMonthKey);
+      const delBtn = document.getElementById('deleteHabitBtn');
+      delBtn.dataset.confirmDelete = 'false';
+      delBtn.textContent = 'Hapus Kegiatan';
+
       document.getElementById('modalHabitCategory').textContent = habit.category;
       document.getElementById('modalHabitTitle').textContent = habit.title;
       document.getElementById('modalHabitDesc').textContent = habit.desc || habit.title;
-      document.getElementById('modalHabitRep').textContent = habit.repetition;
-      document.getElementById('modalHabitStats').textContent = `${prog.percentage}% (${prog.completed}/${prog.total})`;
+      document.getElementById('modalHabitRep').textContent = prog.isInformational ? 'Nilai Umum' : habit.repetition;
+      document.getElementById('modalHabitStats').textContent = prog.isInformational
+        ? 'Acuan Kultural (Non-Checklist)'
+        : `${prog.percentage}% (${prog.completed}/${prog.total})`;
 
       document.getElementById('habitDetailModal').classList.remove('hidden');
     }
@@ -1793,11 +1900,17 @@
 
     function deleteCurrentHabit() {
       if (!selectedHabitIdForModal) return;
-      if (!confirm('Hapus kegiatan ini dari daftar LogDay Anda?')) return;
+      const btn = document.getElementById('deleteHabitBtn');
+      if (btn.dataset.confirmDelete !== 'true') {
+        btn.dataset.confirmDelete = 'true';
+        btn.textContent = 'Klik sekali lagi untuk konfirmasi hapus';
+        return;
+      }
       appState.habits = appState.habits.filter(h => h.id !== selectedHabitIdForModal);
       saveState();
       closeHabitDetailModal();
       renderAll();
+      showToast('Kegiatan berhasil dihapus dari daftar LogDay.');
     }
 
     function openAddHabitModal() {
@@ -1830,6 +1943,7 @@
       closeAddHabitModal();
       e.target.reset();
       renderAll();
+      showToast('Kegiatan baru berhasil ditambahkan.');
     }
 
     // ---------------------------------------------------------
@@ -1909,7 +2023,6 @@
 
       updateCloudStatusUI('syncing');
       try {
-        // Use text/plain to prevent CORS preflight OPTIONS block on Google Apps Script
         const response = await fetch(gasUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1988,17 +2101,16 @@
             renderAll();
             showCloudFeedback('Backup JSON berhasil dipulihkan!');
           } else {
-            alert('Format file JSON tidak sesuai dengan struktur LogDay.');
+            showCloudFeedback('Format file JSON tidak sesuai dengan struktur LogDay.', true);
           }
         } catch (err) {
-          alert('File JSON rusak atau tidak dapat dibaca.');
+          showCloudFeedback('File JSON rusak atau tidak dapat dibaca.', true);
         }
       };
       reader.readAsText(file);
     }
 
     function resetToDefaultTemplate() {
-      if (!confirm('Kembalikan daftar kegiatan ke template bawaan LogDay? (Data centang Anda tetap aman)')) return;
       appState.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
       saveState();
       renderAll();
