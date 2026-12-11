@@ -672,6 +672,7 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-6 h-3.5 rounded border-2 border-brand-600 bg-slate-50 inline-block"></span> <b>Mingguan:</b> Per pekan (M1–M5)</span>
             <span class="inline-flex items-center gap-1.5"><span class="inline-flex gap-0.5"><span class="w-3.5 h-3.5 rounded border-2 border-sky-600 bg-white inline-block"></span><span class="w-3.5 h-3.5 rounded border-2 border-sky-600 bg-white inline-block"></span></span> <b>2x/Bln:</b> 2 sesi/bulan (Golden Age)</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-7 h-3.5 rounded border-2 border-brand-800 bg-brand-100 inline-block"></span> <b>Mg/Bln:</b> 1x/bulan</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-300 border border-yellow-500 inline-block"></span> <b>Kolom Kuning:</b> Tanggal hari ini</span>
           </div>
           <span class="text-brand-700 font-medium">Klik judul kegiatan untuk melihat rincian lengkap</span>
         </div>
@@ -897,6 +898,13 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                             -->
   <!-- ========================================================= -->
   <script>
+    // =========================================================
+    // KONFIGURASI CLOUD GOOGLE DRIVE (TEMPEL URL /exec DI SINI)
+    // =========================================================
+    // Tempel URL Web App Google Apps Script Anda di dalam tanda kutip di bawah ini
+    // agar otomatis terhubung saat di-upload ke GitHub Pages:
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbz_qENO2Z2BoyF0x--6KRAz_YFXkGJ3iQhR7BISIEv4o2b0uUaC9nHcSAo_4TRLASzo/exec';
+
     // ---------------------------------------------------------
     // 0. AUTHENTICATION & ACCESS CONTROL
     // ---------------------------------------------------------
@@ -989,7 +997,33 @@
     }
 
     // ---------------------------------------------------------
-    // 1. DEFAULT DATA TEMPLATE (LOGDAY VISI SBY 4)
+    // 1. UTILITY HELPERS
+    // ---------------------------------------------------------
+    let toastTimer = null;
+
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ---------------------------------------------------------
+    // 2. DEFAULT DATA TEMPLATE (LOGDAY VISI SBY 4)
     // ---------------------------------------------------------
     const STORAGE_KEY = 'logday_tracker_state_v2';
 
@@ -1230,6 +1264,8 @@
       'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     ];
 
+    const DAY_NAMES_SHORT_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
     const CATEGORY_ORDER = [
       'KULTUR PERJUANGAN',
       'AKAL',
@@ -1239,44 +1275,48 @@
 
     const CATEGORY_META = {
       'KULTUR PERJUANGAN': {
-        badge: 'Nilai Umum • Non-Checklist',
-        accent: 'bg-slate-700 text-white',
-        rowBg: 'bg-slate-50/70'
+        badge: 'Nilai Umum & Fondasi Karakter Pejuang (Acuan Non-Checklist)',
+        accent: 'bg-slate-800 text-white'
       },
       'AKAL': {
-        badge: 'Pilar 1 • Rasionalitas & Keilmuan',
-        accent: 'bg-brand-800 text-white',
-        rowBg: 'bg-white'
+        badge: 'Kualitas Berpikir, Keilmuan, Abstraksi & Pemecahan Masalah',
+        accent: 'bg-brand-900 text-white'
       },
       'KEBERANIAN': {
-        badge: 'Pilar 2 • Mental Pejuang & Eksekusi',
-        accent: 'bg-sky-700 text-white',
-        rowBg: 'bg-white'
+        badge: 'Mental Pemberani, Speak Up, Standar Tinggi & Growth Mindset',
+        accent: 'bg-brand-800 text-white'
       },
       'MANAJEMEN ENERGI': {
-        badge: 'Pilar 3 • Fisik, Emosi & Spiritual',
-        accent: 'bg-indigo-800 text-white',
-        rowBg: 'bg-white'
+        badge: 'Hidup Balance, Kesehatan Fisik, Emosi, Mental & Spiritual',
+        accent: 'bg-sky-900 text-white'
       }
     };
 
     // ---------------------------------------------------------
-    // 2. APPLICATION STATE & LOCAL STORAGE
+    // 3. APPLICATION STATE & LOCAL STORAGE
     // ---------------------------------------------------------
+    function getCurrentYearMonth() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayInfo() {
+      const now = new Date();
+      return {
+        year: now.getFullYear(),
+        monthIdx: now.getMonth(),
+        day: now.getDate()
+      };
+    }
+
     let appState = {
-      currentMonth: '2026-12',
+      currentMonth: getCurrentYearMonth(),
       activeTab: 'dashboard',
       categoryFilter: 'ALL',
-      gasUrl: '',
       habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
-      records: {} // keyed by 'YYYY-MM': { checks: {}, weeklyNotes: {}, outcomes: {} }
+      records: {},
+      gasUrl: DEFAULT_GAS_URL.trim()
     };
-
-    let isAppInitialized = false;
-    let currentModalHabitId = null;
-    let deleteConfirmPending = false;
-    let resetConfirmPending = false;
-    let cloudSyncTimer = null;
 
     let charts = {
       dailyTrend: null,
@@ -1285,32 +1325,51 @@
       annualBar: null
     };
 
+    let isAppInitialized = false;
+    let currentModalHabitId = null;
+    let deleteConfirmPending = false;
+    let resetConfirmPending = false;
+    let cloudSyncTimer = null;
+    let localSaveTimer = null;
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
-            appState.currentMonth = parsed.currentMonth || '2026-12';
-            appState.activeTab = parsed.activeTab || 'dashboard';
-            appState.categoryFilter = parsed.categoryFilter || 'ALL';
-            appState.gasUrl = parsed.gasUrl || '';
             if (Array.isArray(parsed.habits) && parsed.habits.length > 0) {
               appState.habits = parsed.habits;
             }
             if (parsed.records && typeof parsed.records === 'object') {
               appState.records = parsed.records;
             }
+            if (typeof parsed.gasUrl === 'string' && parsed.gasUrl.trim()) {
+              appState.gasUrl = parsed.gasUrl.trim();
+            } else if (DEFAULT_GAS_URL.trim()) {
+              appState.gasUrl = DEFAULT_GAS_URL.trim();
+            }
+            if (typeof parsed.currentMonth === 'string' && parsed.currentMonth) {
+              appState.currentMonth = parsed.currentMonth;
+            }
           }
+        } else if (DEFAULT_GAS_URL.trim()) {
+          appState.gasUrl = DEFAULT_GAS_URL.trim();
         }
       } catch (e) {
         console.error('Gagal memuat data lokal:', e);
       }
     }
 
-    function saveLocalState(triggerCloud = true) {
+    function saveLocalState(triggerCloud = false) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const payload = {
+          currentMonth: appState.currentMonth,
+          habits: appState.habits,
+          records: appState.records,
+          gasUrl: appState.gasUrl
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {
         console.error('Gagal menyimpan data lokal:', e);
       }
@@ -1323,15 +1382,62 @@
       }
     }
 
-    function getMonthRecord(ym) {
-      if (!appState.records[ym]) {
-        appState.records[ym] = {
+    function saveLocalStateDebounced() {
+      if (localSaveTimer) clearTimeout(localSaveTimer);
+      localSaveTimer = setTimeout(() => {
+        saveLocalState(true);
+      }, 450);
+    }
+
+    // ---------------------------------------------------------
+    // 4. CALENDAR & MONTH STRUCTURE ENGINE
+    // ---------------------------------------------------------
+    function getMonthStructure(ymStr) {
+      const [yStr, mStr] = (ymStr || getCurrentYearMonth()).split('-');
+      const year = parseInt(yStr, 10);
+      const monthIdx = parseInt(mStr, 10) - 1;
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const monthName = MONTH_NAMES_ID[monthIdx] || 'Desember';
+      const fullTitle = `${monthName} ${year}`;
+
+      const weeks = [];
+      let currentDays = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        currentDays.push(d);
+        const dow = new Date(year, monthIdx, d).getDay(); // 0 = Minggu
+        if (dow === 0 || d === daysInMonth) {
+          const idx = weeks.length;
+          weeks.push({
+            index: idx,
+            code: `M${idx + 1}`,
+            days: currentDays,
+            startDay: currentDays[0],
+            endDay: currentDays[currentDays.length - 1]
+          });
+          currentDays = [];
+        }
+      }
+
+      return {
+        ym: `${year}-${String(monthIdx + 1).padStart(2, '0')}`,
+        year,
+        monthIdx,
+        monthName,
+        fullTitle,
+        daysInMonth,
+        weeks
+      };
+    }
+
+    function getMonthRecord(ymStr) {
+      if (!appState.records[ymStr]) {
+        appState.records[ymStr] = {
           checks: {},
           weeklyNotes: {},
           outcomes: {}
         };
       }
-      const rec = appState.records[ym];
+      const rec = appState.records[ymStr];
       if (!rec.checks) rec.checks = {};
       if (!rec.weeklyNotes) rec.weeklyNotes = {};
       if (!rec.outcomes) rec.outcomes = {};
@@ -1339,84 +1445,54 @@
     }
 
     // ---------------------------------------------------------
-    // 3. CALENDAR & WEEK STRUCTURE (M1 - M5)
-    // ---------------------------------------------------------
-    function getMonthStructure(ym) {
-      const [yearStr, monthStr] = ym.split('-');
-      const year = parseInt(yearStr, 10);
-      const monthIdx = parseInt(monthStr, 10) - 1;
-      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-      const monthName = MONTH_NAMES_ID[monthIdx] || 'Bulan';
-
-      // Group days into 7-day blocks: M1 (1-7), M2 (8-14), M3 (15-21), M4 (22-28), M5 (29-end)
-      const weeks = [];
-      let wIndex = 0;
-      for (let start = 1; start <= daysInMonth; start += 7) {
-        const end = Math.min(start + 6, daysInMonth);
-        const days = [];
-        for (let d = start; d <= end; d++) {
-          days.push(d);
-        }
-        weeks.push({
-          index: wIndex,
-          code: 'M' + (wIndex + 1),
-          startDay: start,
-          endDay: end,
-          days
-        });
-        wIndex++;
-      }
-
-      return {
-        ym,
-        year,
-        monthIdx,
-        monthName,
-        fullTitle: `${monthName} ${year}`,
-        daysInMonth,
-        weeks
-      };
-    }
-
-    // ---------------------------------------------------------
-    // 4. NAVIGATION & FILTERS
+    // 5. NAVIGATION, MONTH PICKER & FILTERS
     // ---------------------------------------------------------
     function switchTab(tabName) {
       appState.activeTab = tabName;
-      saveLocalState(false);
-
       const dashView = document.getElementById('view-dashboard');
       const trackerView = document.getElementById('view-tracker');
       const tabDash = document.getElementById('tab-dashboard');
       const tabTracker = document.getElementById('tab-tracker');
 
+      const activeClass = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow';
+      const inactiveClass = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-brand-200 hover:text-white';
+
       if (tabName === 'dashboard') {
-        dashView.classList.remove('hidden');
-        trackerView.classList.add('hidden');
-        tabDash.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow';
-        tabTracker.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-brand-200 hover:text-white';
+        if (dashView) dashView.classList.remove('hidden');
+        if (trackerView) trackerView.classList.add('hidden');
+        if (tabDash) tabDash.className = activeClass;
+        if (tabTracker) tabTracker.className = inactiveClass;
         renderDashboard();
       } else {
-        dashView.classList.add('hidden');
-        trackerView.classList.remove('hidden');
-        tabTracker.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow';
-        tabDash.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-brand-200 hover:text-white';
+        if (dashView) dashView.classList.add('hidden');
+        if (trackerView) trackerView.classList.remove('hidden');
+        if (tabDash) tabDash.className = inactiveClass;
+        if (tabTracker) tabTracker.className = activeClass;
         renderTrackerAll();
       }
     }
 
     function changeMonth(delta) {
-      const [y, m] = appState.currentMonth.split('-').map(Number);
-      const dt = new Date(y, m - 1 + delta, 1);
-      const nextYm = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-      onMonthPickerChange(nextYm);
+      const [yStr, mStr] = appState.currentMonth.split('-');
+      const dt = new Date(parseInt(yStr, 10), parseInt(mStr, 10) - 1 + delta, 1);
+      const newYm = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      appState.currentMonth = newYm;
+      const picker = document.getElementById('monthPicker');
+      if (picker) picker.value = newYm;
+      saveLocalState(false);
+
+      if (appState.activeTab === 'dashboard') {
+        renderDashboard();
+      } else {
+        renderTrackerAll();
+      }
     }
 
-    function onMonthPickerChange(ym) {
-      if (!ym) return;
-      appState.currentMonth = ym;
-      document.getElementById('monthPicker').value = ym;
+    function onMonthPickerChange(val) {
+      if (!val) return;
+      appState.currentMonth = val;
       saveLocalState(false);
+
       if (appState.activeTab === 'dashboard') {
         renderDashboard();
       } else {
@@ -1437,22 +1513,27 @@
     }
 
     // ---------------------------------------------------------
-    // 5. CHECKLIST INTERACTIONS, NOTES & OUTCOMES
+    // 6. CHECKBOX, NOTES & OUTCOME MUTATIONS
     // ---------------------------------------------------------
-    function toggleHabitCheck(habitId, key, isChecked) {
+    function toggleHabitCheck(habitId, checkKey, isChecked) {
       const rec = getMonthRecord(appState.currentMonth);
       if (!rec.checks[habitId]) rec.checks[habitId] = {};
-      rec.checks[habitId][key] = isChecked;
+
+      if (isChecked) {
+        rec.checks[habitId][checkKey] = true;
+      } else {
+        delete rec.checks[habitId][checkKey];
+      }
+
       saveLocalState(true);
 
-      // Update row badge in-place without full table re-render to keep scroll position smooth
       const habit = appState.habits.find(h => h.id === habitId);
       if (habit) {
         const struct = getMonthStructure(appState.currentMonth);
         const hStat = calculateHabitStats(habit, struct, rec);
-        const badgeEl = document.getElementById(`row-stat-${habitId}`);
-        if (badgeEl) {
-          badgeEl.innerHTML = renderRowStatBadge(habit, hStat);
+        const statCell = document.getElementById(`row-stat-${habitId}`);
+        if (statCell) {
+          statCell.innerHTML = renderRowStatBadge(habit, hStat);
         }
       }
     }
@@ -1460,144 +1541,127 @@
     function updateWeeklyNote(weekCode, value) {
       const rec = getMonthRecord(appState.currentMonth);
       rec.weeklyNotes[weekCode] = value;
-      saveLocalState(true);
+      saveLocalStateDebounced();
     }
 
     function updateOutcomeField(key, value) {
       const rec = getMonthRecord(appState.currentMonth);
       rec.outcomes[key] = value;
-      saveLocalState(true);
+      saveLocalStateDebounced();
     }
 
     // ---------------------------------------------------------
-    // 6. ANALYTICS & CALCULATIONS
+    // 7. STATISTICS & ANALYTICS CALCULATIONS
     // ---------------------------------------------------------
     function calculateHabitStats(habit, struct, rec) {
-      const hChecks = (rec.checks && rec.checks[habit.id]) || {};
       if (habit.rep === 'nilai') {
-        return { done: 0, total: 0, pct: 0, isTrackable: false };
+        return { isTrackable: false, done: 0, total: 0, pct: 0 };
       }
+
+      const hChecks = rec.checks[habit.id] || {};
+      let done = 0;
+      let total = 0;
 
       if (habit.rep === 'harian') {
-        const total = struct.daysInMonth;
-        let done = 0;
-        for (let d = 1; d <= total; d++) {
+        total = struct.daysInMonth;
+        for (let d = 1; d <= struct.daysInMonth; d++) {
           if (hChecks['d_' + d]) done++;
         }
-        return { done, total, pct: total ? Math.round((done / total) * 100) : 0, isTrackable: true };
-      }
-
-      if (habit.rep === 'mingguan') {
-        const total = struct.weeks.length;
-        let done = 0;
+      } else if (habit.rep === 'mingguan') {
+        total = struct.weeks.length;
         struct.weeks.forEach(w => {
           if (hChecks['w_' + w.index]) done++;
         });
-        return { done, total, pct: total ? Math.round((done / total) * 100) : 0, isTrackable: true };
+      } else if (habit.rep === '2x/bln') {
+        total = 2;
+        if (hChecks['s_1']) done++;
+        if (hChecks['s_2']) done++;
+      } else {
+        total = 1;
+        if (hChecks['m_1']) done++;
       }
 
-      if (habit.rep === '2x/bln') {
-        const total = 2;
-        const done = (hChecks['s_1'] ? 1 : 0) + (hChecks['s_2'] ? 1 : 0);
-        return { done, total, pct: Math.round((done / total) * 100), isTrackable: true };
-      }
-
-      // Default: 'mg/bln'
-      const total = 1;
-      const done = hChecks['m_1'] ? 1 : 0;
-      return { done, total, pct: done * 100, isTrackable: true };
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { isTrackable: true, done, total, pct };
     }
 
-    function calculateMonthStats(ym) {
-      const struct = getMonthStructure(ym);
-      const rec = getMonthRecord(ym);
+    function calculateMonthStats(ymStr) {
+      const struct = getMonthStructure(ymStr);
+      const rec = getMonthRecord(ymStr);
 
       let totalDone = 0;
       let totalTargets = 0;
 
-      // Pillar stats (only trackable pillars)
-      const activePillars = ['AKAL', 'KEBERANIAN', 'MANAJEMEN ENERGI'];
-      const pillarTotals = {};
-      activePillars.forEach(p => {
-        pillarTotals[p] = { done: 0, total: 0, pct: 0 };
+      const pillarTotals = {
+        'AKAL': { label: 'Akal', done: 0, total: 0, pct: 0 },
+        'KEBERANIAN': { label: 'Keberanian', done: 0, total: 0, pct: 0 },
+        'MANAJEMEN ENERGI': { label: 'Manajemen Energi', done: 0, total: 0, pct: 0 }
+      };
+
+      appState.habits.forEach(habit => {
+        const hStat = calculateHabitStats(habit, struct, rec);
+        if (!hStat.isTrackable) return;
+
+        totalDone += hStat.done;
+        totalTargets += hStat.total;
+
+        if (pillarTotals[habit.category]) {
+          pillarTotals[habit.category].done += hStat.done;
+          pillarTotals[habit.category].total += hStat.total;
+        }
       });
 
-      // Daily consistency array (1..daysInMonth)
+      let topPillar = 'Belum Ada Data';
+      let topPillarPct = 0;
+      let bestScore = -1;
+
+      Object.keys(pillarTotals).forEach(key => {
+        const p = pillarTotals[key];
+        p.pct = p.total > 0 ? Math.round((p.done / p.total) * 100) : 0;
+        if (p.done > 0 && p.pct > bestScore) {
+          bestScore = p.pct;
+          topPillar = p.label;
+          topPillarPct = p.pct;
+        }
+      });
+
+      // Daily consistency series
       const dailyHabits = appState.habits.filter(h => h.rep === 'harian');
       const dailySeries = [];
       for (let d = 1; d <= struct.daysInMonth; d++) {
-        if (dailyHabits.length === 0) {
-          dailySeries.push(0);
-          continue;
-        }
         let dDone = 0;
         dailyHabits.forEach(h => {
           if (rec.checks[h.id] && rec.checks[h.id]['d_' + d]) dDone++;
         });
-        dailySeries.push(Math.round((dDone / dailyHabits.length) * 100));
+        const dPct = dailyHabits.length > 0 ? Math.round((dDone / dailyHabits.length) * 100) : 0;
+        dailySeries.push(dPct);
       }
 
-      // Weekly breakdown (M1..M5)
+      // Weekly series (M1 - M5)
+      const weeklyHabits = appState.habits.filter(h => h.rep === 'mingguan');
       const weeklySeries = struct.weeks.map(w => {
+        const wTotal = dailyHabits.length * w.days.length + weeklyHabits.length;
         let wDone = 0;
-        let wTotal = 0;
-
-        appState.habits.forEach(h => {
-          if (h.rep === 'harian') {
-            w.days.forEach(d => {
-              wTotal++;
-              if (rec.checks[h.id] && rec.checks[h.id]['d_' + d]) wDone++;
-            });
-          } else if (h.rep === 'mingguan') {
-            wTotal++;
-            if (rec.checks[h.id] && rec.checks[h.id]['w_' + w.index]) wDone++;
-          }
+        dailyHabits.forEach(h => {
+          w.days.forEach(d => {
+            if (rec.checks[h.id] && rec.checks[h.id]['d_' + d]) wDone++;
+          });
         });
-
+        weeklyHabits.forEach(h => {
+          if (rec.checks[h.id] && rec.checks[h.id]['w_' + w.index]) wDone++;
+        });
+        const wPct = wTotal > 0 ? Math.round((wDone / wTotal) * 100) : 0;
         return {
-          code: w.code,
           label: `${w.code} (${w.startDay}–${w.endDay})`,
-          pct: wTotal ? Math.round((wDone / wTotal) * 100) : 0
+          pct: wPct
         };
       });
 
-      // Overall & Pillar aggregation
-      appState.habits.forEach(h => {
-        const hs = calculateHabitStats(h, struct, rec);
-        if (!hs.isTrackable) return;
-        totalDone += hs.done;
-        totalTargets += hs.total;
+      const notesFilled = struct.weeks.filter(
+        w => (rec.weeklyNotes[w.code] || '').trim().length > 0
+      ).length;
 
-        if (pillarTotals[h.category]) {
-          pillarTotals[h.category].done += hs.done;
-          pillarTotals[h.category].total += hs.total;
-        }
-      });
-
-      activePillars.forEach(p => {
-        const pt = pillarTotals[p];
-        pt.pct = pt.total ? Math.round((pt.done / pt.total) * 100) : 0;
-      });
-
-      const overallPct = totalTargets ? Math.round((totalDone / totalTargets) * 100) : 0;
-
-      // Top pillar
-      let topPillar = '-';
-      let topPillarPct = 0;
-      activePillars.forEach(p => {
-        if (pillarTotals[p].pct >= topPillarPct && pillarTotals[p].total > 0) {
-          topPillarPct = pillarTotals[p].pct;
-          topPillar = p;
-        }
-      });
-
-      // Weekly notes filled count
-      let notesFilled = 0;
-      struct.weeks.forEach(w => {
-        if (rec.weeklyNotes[w.code] && rec.weeklyNotes[w.code].trim().length > 0) {
-          notesFilled++;
-        }
-      });
+      const overallPct = totalTargets > 0 ? Math.round((totalDone / totalTargets) * 100) : 0;
 
       return {
         struct,
@@ -1608,52 +1672,61 @@
         pillarTotals,
         topPillar,
         topPillarPct,
-        notesFilled,
-        totalWeeks: struct.weeks.length,
         dailySeries,
-        weeklySeries
+        weeklySeries,
+        notesFilled,
+        totalWeeks: struct.weeks.length
       };
     }
 
     // ---------------------------------------------------------
-    // 7. RENDER TRACKER TABLE, WEEKLY NOTES & OUTCOMES
+    // 8. RENDER TRACKER TABLE, WEEKLY NOTES & OUTCOMES
     // ---------------------------------------------------------
-    function renderTrackerAll() {
-      const struct = getMonthStructure(appState.currentMonth);
-      document.getElementById('notesMonthLabel').textContent = struct.fullTitle;
-      document.getElementById('outcomeMonthLabel').textContent = struct.fullTitle;
-
-      renderTrackerTable();
-      renderWeeklyNotes();
-      renderOutcomesForm();
+    function getRepetitionBadge(rep) {
+      switch (rep) {
+        case 'harian':
+          return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-100 text-brand-800 uppercase">Harian</span>`;
+        case 'mingguan':
+          return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800 uppercase">Mingguan</span>`;
+        case '2x/bln':
+          return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 uppercase">2x / Bln</span>`;
+        case 'mg/bln':
+          return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-900 uppercase">Mg / Bln</span>`;
+        default:
+          return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 uppercase">Nilai</span>`;
+      }
     }
 
     function renderRowStatBadge(habit, hStat) {
       if (!hStat.isTrackable) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">Acuan</span>`;
+        return `<span class="text-[11px] font-semibold text-slate-400">Acuan</span>`;
       }
       const colorClass =
         hStat.pct >= 80
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          ? 'bg-emerald-100 text-emerald-800'
           : hStat.pct >= 50
-          ? 'bg-brand-50 text-brand-700 border-brand-200'
-          : 'bg-slate-100 text-slate-600 border-slate-200';
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${colorClass}">${hStat.done}/${hStat.total} (${hStat.pct}%)</span>`;
+          ? 'bg-brand-100 text-brand-800'
+          : hStat.pct > 0
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-slate-100 text-slate-500';
+      return `
+        <div class="inline-flex flex-col items-center">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${colorClass}">${hStat.pct}%</span>
+          <span class="text-[10px] text-slate-400 mt-0.5">${hStat.done}/${hStat.total}</span>
+        </div>
+      `;
     }
 
-    function getRepetitionBadge(rep) {
-      switch (rep) {
-        case 'harian':
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-brand-50 text-brand-700 border border-brand-200">Harian</span>`;
-        case 'mingguan':
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200">Mingguan</span>`;
-        case '2x/bln':
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">2x/Bln</span>`;
-        case 'mg/bln':
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-100 text-blue-900 border border-blue-200">Mg/Bln</span>`;
-        default:
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 text-slate-600 border border-slate-200">Nilai</span>`;
-      }
+    function renderTrackerAll() {
+      const struct = getMonthStructure(appState.currentMonth);
+      const notesLabel = document.getElementById('notesMonthLabel');
+      const outcomeLabel = document.getElementById('outcomeMonthLabel');
+      if (notesLabel) notesLabel.textContent = struct.fullTitle;
+      if (outcomeLabel) outcomeLabel.textContent = struct.fullTitle;
+
+      renderTrackerTable();
+      renderWeeklyNotes();
+      renderOutcomesForm();
     }
 
     function renderTrackerTable() {
@@ -1663,6 +1736,8 @@
       const struct = getMonthStructure(appState.currentMonth);
       const rec = getMonthRecord(appState.currentMonth);
       const repFilter = document.getElementById('repFilter').value;
+      const today = getTodayInfo();
+      const isCurrentMonthToday = struct.year === today.year && struct.monthIdx === today.monthIdx;
 
       // Filter habits
       const filteredHabits = appState.habits.filter(h => {
@@ -1671,14 +1746,14 @@
         return catOk && repOk;
       });
 
-      // Build THEAD
+      // Build THEAD (Row 1: Pekan M1-M5, Row 2: Keterangan Hari, Row 3: Tanggal)
       let theadHtml = `
         <thead>
           <tr class="bg-brand-950 text-white text-[11px] uppercase tracking-wider">
-            <th rowspan="2" class="sticky-col sticky-col-shadow bg-brand-950 px-4 py-3 min-w-[270px] max-w-[310px] border-r border-brand-800 font-extrabold">
+            <th rowspan="3" class="sticky-col sticky-col-shadow bg-brand-950 px-4 py-3 min-w-[270px] max-w-[310px] border-r border-brand-800 font-extrabold">
               Kualifikasi Proses — Metode / Indikasi
             </th>
-            <th rowspan="2" class="px-3 py-3 text-center min-w-[86px] border-r border-brand-800 font-bold">
+            <th rowspan="3" class="px-3 py-3 text-center min-w-[86px] border-r border-brand-800 font-bold">
               Repetisi
             </th>
       `;
@@ -1693,19 +1768,56 @@
       });
 
       theadHtml += `
-            <th rowspan="2" class="px-3 py-3 text-center min-w-[96px] font-bold bg-brand-950">
+            <th rowspan="3" class="px-3 py-3 text-center min-w-[96px] font-bold bg-brand-950">
               Capaian
             </th>
+          </tr>
+          <tr class="text-[10px] font-bold border-b border-brand-800/70">
+      `;
+
+      // Row 2: Keterangan Hari (Sen, Sel, Rab, Kam, Jum, Sab, Min)
+      struct.weeks.forEach((w, idx) => {
+        w.days.forEach((day, dIdx) => {
+          const isLastDayOfWeek = dIdx === w.days.length - 1;
+          const dayOfWeekIdx = new Date(struct.year, struct.monthIdx, day).getDay();
+          const dayShortName = DAY_NAMES_SHORT_ID[dayOfWeekIdx];
+          const isTodayCol = isCurrentMonthToday && day === today.day;
+          const isWeekend = dayOfWeekIdx === 0 || dayOfWeekIdx === 6;
+
+          const dayCellStyle = isTodayCol
+            ? 'bg-yellow-300 text-yellow-950 font-extrabold'
+            : isWeekend
+            ? 'bg-brand-950 text-sky-300'
+            : idx % 2 === 0
+            ? 'bg-brand-900/95 text-brand-200'
+            : 'bg-brand-800/95 text-brand-200';
+
+          theadHtml += `
+            <th title="${dayShortName}, ${day} ${struct.fullTitle}${isTodayCol ? ' (Hari Ini)' : ''}" class="${dayCellStyle} w-9 min-w-[34px] py-1 text-center tracking-tight ${isLastDayOfWeek ? 'border-r border-brand-700' : 'border-r border-brand-800/50'}">
+              ${dayShortName}
+            </th>
+          `;
+        });
+      });
+
+      theadHtml += `
           </tr>
           <tr class="bg-brand-900 text-brand-100 text-[11px] font-bold border-b border-brand-700">
       `;
 
+      // Row 3: Baris Tanggal (1 - 31)
       struct.weeks.forEach((w, idx) => {
-        const bgSub = idx % 2 === 0 ? 'bg-brand-900/90' : 'bg-brand-800/90';
         w.days.forEach((day, dIdx) => {
           const isLastDayOfWeek = dIdx === w.days.length - 1;
+          const isTodayCol = isCurrentMonthToday && day === today.day;
+          const dateCellStyle = isTodayCol
+            ? 'bg-yellow-300 text-yellow-950 font-extrabold ring-1 ring-inset ring-yellow-500/60'
+            : idx % 2 === 0
+            ? 'bg-brand-900/90'
+            : 'bg-brand-800/90';
+
           theadHtml += `
-            <th class="${bgSub} w-9 min-w-[34px] py-1.5 text-center ${isLastDayOfWeek ? 'border-r border-brand-700' : 'border-r border-brand-800/50'}">
+            <th title="${isTodayCol ? 'Hari Ini • ' : ''}${day} ${struct.fullTitle}" class="${dateCellStyle} w-9 min-w-[34px] py-1.5 text-center ${isLastDayOfWeek ? 'border-r border-brand-700' : 'border-r border-brand-800/50'}">
               ${day}
             </th>
           `;
@@ -1730,7 +1842,7 @@
           const catHabits = filteredHabits.filter(h => h.category === cat);
           if (catHabits.length === 0) return;
 
-          const meta = CATEGORY_META[cat] || { badge: '', accent: 'bg-brand-800 text-white', rowBg: 'bg-white' };
+          const meta = CATEGORY_META[cat] || { badge: '', accent: 'bg-brand-800 text-white' };
 
           // Category Banner Row
           tbodyHtml += `
@@ -1781,12 +1893,15 @@
                 w.days.forEach((day, dIdx) => {
                   const checked = hChecks['d_' + day] ? 'checked' : '';
                   const isLastDayOfWeek = dIdx === w.days.length - 1;
+                  const isTodayCol = isCurrentMonthToday && day === today.day;
+                  const tdTodayClass = isTodayCol ? 'bg-yellow-200/85' : '';
+                  const cbTodayClass = isTodayCol ? 'border-amber-500' : '';
                   tbodyHtml += `
-                    <td class="p-1 text-center ${isLastDayOfWeek ? 'border-r border-slate-300' : 'border-r border-slate-100'}">
+                    <td class="p-1 text-center ${tdTodayClass} ${isLastDayOfWeek ? 'border-r border-slate-300' : 'border-r border-slate-100'}">
                       <input
                         type="checkbox"
-                        class="habit-checkbox"
-                        title="${escapeHtml(habit.title)} — Tanggal ${day} ${struct.monthName}"
+                        class="habit-checkbox ${cbTodayClass}"
+                        title="${escapeHtml(habit.title)} — Tanggal ${day} ${struct.monthName}${isTodayCol ? ' (Hari Ini)' : ''}"
                         ${checked}
                         onchange="toggleHabitCheck('${habit.id}', 'd_${day}', this.checked)"
                       />
@@ -1883,7 +1998,6 @@
       const struct = getMonthStructure(appState.currentMonth);
       const rec = getMonthRecord(appState.currentMonth);
 
-      // Adjust grid columns dynamically based on 4 or 5 weeks
       grid.className =
         struct.weeks.length >= 5
           ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4'
@@ -1935,7 +2049,7 @@
     }
 
     // ---------------------------------------------------------
-    // 8. RENDER DASHBOARD MAKRO & CHARTS
+    // 9. RENDER DASHBOARD MAKRO & CHARTS
     // ---------------------------------------------------------
     function renderDashboard() {
       const stats = calculateMonthStats(appState.currentMonth);
@@ -2182,7 +2296,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9. MODALS: HABIT DETAIL, ADD HABIT & CLOUD SYNC
+    // 10. MODALS: HABIT DETAIL, ADD HABIT & CLOUD SYNC
     // ---------------------------------------------------------
     function openHabitDetailModal(habitId) {
       const habit = appState.habits.find(h => h.id === habitId);
@@ -2428,7 +2542,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9B. EXPORT DASHBOARD MAKRO TO PDF (A4 LANDSCAPE)
+    // 11. EXPORT DASHBOARD MAKRO TO PDF (A4 LANDSCAPE)
     // ---------------------------------------------------------
     let printChartSnapshots = [];
 
@@ -2500,33 +2614,37 @@
         prepareChartsForPrint();
         setTimeout(() => {
           window.print();
-        }, 120);
-      }, 450);
+        }, 150);
+      }, 250);
     }
 
     // ---------------------------------------------------------
-    // 10. UTILITIES & BOOTSTRAP
+    // 12. STARTUP & CLOUD AUTO-SYNC
     // ---------------------------------------------------------
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    let toastTimeout = null;
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 3200);
+    async function autoSyncFromCloudOnStartup() {
+      if (!appState.gasUrl) return;
+      try {
+        const res = await fetch(appState.gasUrl);
+        const json = await res.json();
+        if (json && json.status === 'success' && json.data) {
+          const parsed = typeof json.data === 'string' ? JSON.parse(json.data) : json.data;
+          if (Array.isArray(parsed.habits) && parsed.habits.length > 0) {
+            appState.habits = parsed.habits;
+          }
+          if (parsed.records && typeof parsed.records === 'object') {
+            appState.records = parsed.records;
+          }
+          saveLocalState(false);
+          if (appState.activeTab === 'dashboard') {
+            renderDashboard();
+          } else {
+            renderTrackerAll();
+          }
+          showToast('Data terbaru tersinkron dari Google Drive.');
+        }
+      } catch (err) {
+        console.warn('Sinkronisasi otomatis saat startup dilewati (offline/gangguan jaringan):', err);
+      }
     }
 
     function initAppEngine() {
@@ -2534,6 +2652,9 @@
         loadLocalState();
         updateCloudBadge();
         isAppInitialized = true;
+        if (appState.gasUrl) {
+          autoSyncFromCloudOnStartup();
+        }
       }
       document.getElementById('monthPicker').value = appState.currentMonth;
       switchTab(appState.activeTab || 'dashboard');
